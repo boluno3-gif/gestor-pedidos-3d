@@ -41,3 +41,9 @@ export function calcularPrecio(producto: Producto, material: Material, ajustes: 
     precio_unidad_cent: coste_cent + margen_cent,
   };
 }
+
+// Total de un pedido. El descuento se aplica solo a las piezas, no al envío.
+export function calcularTotales(subtotal_cent: number, descuento_pct: number, envio_cent: number) {
+  const descuento_cent = Math.round((subtotal_cent * descuento_pct) / 100);
+  return { subtotal_cent, descuento_cent, total_cent: subtotal_cent - descuento_cent + envio_cent };
+}

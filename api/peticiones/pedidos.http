@@ -1,13 +1,106 @@
 # Pruebas de /pedidos con la extensión REST Client.
 # Pulsa "Send Request" encima de cada petición. Las peticiones se separan con ###.
+# ANTES: crea un cliente en clientes.http ("Crear un cliente de Etsy"), que tendrá el id 1.
 
 @api = http://localhost:3000
 
 ### Precio sugerido de una pieza, con su desglose (producto 1 en material 1)
 GET {{api}}/pedidos/precio?producto_id=1&material_id=1
 
-### ERROR: falta el material (400)
-GET {{api}}/pedidos/precio?producto_id=1
+### Crear un pedido (la 2ª línea lleva precio a mano; la 1ª se calcula sola)
+POST {{api}}/pedidos
+Content-Type: application/json
 
-### ERROR: el producto no existe (404)
-GET {{api}}/pedidos/precio?producto_id=999&material_id=1
+{
+  "cliente_id": 1,
+  "fecha_entrega": "2026-11-30",
+  "envio_cent": 395,
+  "descuento_pct": 10,
+  "notas": "Regalo de cumpleaños",
+  "lineas": [
+    { "producto_id": 1, "material_id": 1, "color": "rojo", "cantidad": 2 },
+    { "producto_id": 1, "material_id": 1, "color": "azul", "cantidad": 1, "precio_unidad_cent": 400 }
+  ]
+}
+
+### Listar todos los pedidos (con su total)
+GET {{api}}/pedidos
+
+### Filtrar por estado y por mes
+GET {{api}}/pedidos?estado=pendiente&mes=2026-11
+
+### Filtrar por cliente
+GET {{api}}/pedidos?cliente_id=1
+
+### Ver un pedido completo, con sus líneas
+GET {{api}}/pedidos/1
+
+### Cambiar notas y envío (se puede siempre)
+PATCH {{api}}/pedidos/1
+Content-Type: application/json
+
+{
+  "notas": "Envolver para regalo",
+  "envio_cent": 0
+}
+
+### Cambiar las líneas (solo si está pendiente; sustituye todas)
+PATCH {{api}}/pedidos/1
+Content-Type: application/json
+
+{
+  "lineas": [
+    { "producto_id": 1, "material_id": 1, "color": "verde", "cantidad": 3 }
+  ]
+}
+
+### Avanzar el estado (se pueden saltar pasos)
+PATCH {{api}}/pedidos/1/estado
+Content-Type: application/json
+
+{
+  "estado": "imprimiendo"
+}
+
+### Volver un paso atrás (para corregir un error)
+PATCH {{api}}/pedidos/1/estado
+Content-Type: application/json
+
+{
+  "estado": "pendiente"
+}
+
+### Borrar un pedido (y sus líneas)
+DELETE {{api}}/pedidos/1
+
+### ERROR: pedido sin líneas (400)
+POST {{api}}/pedidos
+Content-Type: application/json
+
+{
+  "cliente_id": 1,
+  "lineas": []
+}
+
+### ERROR: entrega antes que la fecha del pedido (400)
+POST {{api}}/pedidos
+Content-Type: application/json
+
+{
+  "cliente_id": 1,
+  "fecha": "2026-11-10",
+  "fecha_entrega": "2026-11-01",
+  "lineas": [{ "producto_id": 1, "material_id": 1, "color": "rojo", "cantidad": 1 }]
+}
+
+### ERROR: el cliente no existe (404)
+POST {{api}}/pedidos
+Content-Type: application/json
+
+{
+  "cliente_id": 999,
+  "lineas": [{ "producto_id": 1, "material_id": 1, "color": "rojo", "cantidad": 1 }]
+}
+
+### ERROR: falta el material en el precio (400)
+GET {{api}}/pedidos/precio?producto_id=1

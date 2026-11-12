@@ -1,16 +1,24 @@
-import { z } from "zod";
 import { AjustesFacade } from "../ajustes/AjustesFacade.js";
+import { ClientesFacade } from "../clientes/ClientesFacade.js";
+import { ErrorApi } from "../comun/errores.js";
 import { esquemaId, validar } from "../comun/validacion.js";
+import { transaccion } from "../db/conexion.js";
 import { MaterialesFacade } from "../materiales/MaterialesFacade.js";
 import { ProductosFacade } from "../productos/ProductosFacade.js";
-import { calcularPrecio, type Desglose } from "./precio.js";
+import {
+  ESTADOS,
+  esquemaCambiosPedido,
+  esquemaEstado,
+  esquemaFiltroPedidos,
+  esquemaPedido,
+  esquemaPrecio,
+  type LineaNueva,
+} from "./esquemas.js";
+import { calcularPrecio, calcularTotales, type Desglose } from "./precio.js";
+import { PedidosRepo as repo, type Pedido } from "./PedidosRepo.js";
 
-const esquemaPrecio = z.strictObject({
-  producto_id: esquemaId,
-  material_id: esquemaId,
-});
-
-// La fachada de pedidos coordina a las demás: productos, materiales y ajustes
+// La fachada de pedidos coordina a las demás: clientes, productos, materiales y ajustes.
+// Las rutas solo llaman a estas funciones.
 export const PedidosFacade = {
   // Precio sugerido de una pieza, con su desglose (para el formulario de nuevo pedido)
   calcularPrecio(datos: unknown): Desglose {
@@ -21,4 +29,125 @@ export const PedidosFacade = {
       AjustesFacade.obtener(),
     );
   },
+
+  listar(filtros: unknown) {
+    return repo.listar(validar(esquemaFiltroPedidos, filtros)).map(conTotales);
+  },
+
+  obtener(id: unknown) {
+    return detalle(validar(esquemaId, id));
+  },
+
+  crear(datos: unknown) {
+    const { lineas, ...pedido } = validar(esquemaPedido, datos);
+    const fecha = pedido.fecha ?? hoy();
+    ClientesFacade.obtenerPorId(pedido.cliente_id); // 404 si no existe
+    comprobarFechas(fecha, pedido.fecha_entrega ?? null);
+    const nuevas = prepararLineas(lineas);
+
+    const id = transaccion(() => {
+      const id = repo.crear({ ...pedido, fecha });
+      repo.guardarLineas(id, nuevas);
+      return id;
+    });
+    return detalle(id);
+  },
+
+  // Las notas, fechas, envío y descuento se pueden cambiar siempre;
+  // las líneas solo mientras el pedido está pendiente (se sustituyen todas)
+  actualizar(id: unknown, datos: unknown) {
+    const idValido = validar(esquemaId, id);
+    const actual = buscar(idValido);
+    const { lineas, ...cambios } = validar(esquemaCambiosPedido, datos);
+
+    if (cambios.cliente_id) ClientesFacade.obtenerPorId(cambios.cliente_id);
+    comprobarFechas(
+      cambios.fecha ?? actual.fecha,
+      cambios.fecha_entrega === undefined ? actual.fecha_entrega : cambios.fecha_entrega,
+    );
+    if (lineas && actual.estado !== "pendiente") {
+      throw new ErrorApi(409, "Las líneas solo se pueden cambiar mientras el pedido está pendiente");
+    }
+    const nuevas = lineas && prepararLineas(lineas);
+
+    transaccion(() => {
+      if (Object.keys(cambios).length) repo.actualizar(idValido, cambios);
+      if (nuevas) {
+        repo.borrarLineas(idValido);
+        repo.guardarLineas(idValido, nuevas);
+      }
+    });
+    return detalle(idValido);
+  },
+
+  // Se puede avanzar a cualquier estado posterior, o volver solo un paso atrás
+  cambiarEstado(id: unknown, datos: unknown) {
+    const idValido = validar(esquemaId, id);
+    const { estado } = validar(esquemaEstado, datos);
+    const desde = ESTADOS.indexOf(buscar(idValido).estado);
+    const hasta = ESTADOS.indexOf(estado);
+
+    if (hasta === desde) throw new ErrorApi(409, `El pedido ya está en estado "${estado}"`);
+    if (hasta < desde - 1) {
+      throw new ErrorApi(409, `Solo se puede volver un paso atrás, a "${ESTADOS[desde - 1]}"`);
+    }
+    repo.actualizar(idValido, { estado });
+    return detalle(idValido);
+  },
+
+  // Con RESTRICT hay que borrar primero las líneas y después el pedido
+  borrar(id: unknown): void {
+    const idValido = validar(esquemaId, id);
+    buscar(idValido); // 404 si no existe
+    transaccion(() => {
+      repo.borrarLineas(idValido);
+      repo.borrar(idValido);
+    });
+  },
 };
+
+// --- Funciones de ayuda (solo se usan aquí) ---
+
+function buscar(id: number): Pedido {
+  const pedido = repo.buscar(id);
+  if (!pedido) throw new ErrorApi(404, "No existe ningún pedido con ese id");
+  return pedido;
+}
+
+// Añade al pedido su descuento y su total
+function conTotales(pedido: Pedido) {
+  return { ...pedido, ...calcularTotales(pedido.subtotal_cent, pedido.descuento_pct, pedido.envio_cent) };
+}
+
+// Pedido completo: datos, totales y líneas
+function detalle(id: number) {
+  return { ...conTotales(buscar(id)), lineas: repo.lineas(id) };
+}
+
+// Comprueba los productos y materiales, y pone el precio calculado si no se indicó uno
+function prepararLineas(lineas: LineaNueva[]) {
+  const ajustes = AjustesFacade.obtener();
+  return lineas.map((linea) => {
+    const producto = ProductosFacade.obtenerPorId(linea.producto_id);
+    const material = MaterialesFacade.obtenerPorId(linea.material_id);
+    if (producto.activo === 0) throw new ErrorApi(400, `El producto "${producto.nombre}" no está activo`);
+    if (material.activo === 0) throw new ErrorApi(400, `El material "${material.nombre}" no está activo`);
+    return {
+      ...linea,
+      precio_unidad_cent: linea.precio_unidad_cent ?? calcularPrecio(producto, material, ajustes).precio_unidad_cent,
+    };
+  });
+}
+
+// Las fechas AAAA-MM-DD se pueden comparar como texto
+function comprobarFechas(fecha: string, fechaEntrega: string | null): void {
+  if (fechaEntrega && fechaEntrega < fecha) {
+    throw new ErrorApi(400, "fecha_entrega no puede ser anterior a la fecha del pedido");
+  }
+}
+
+// Fecha de hoy en formato AAAA-MM-DD (hora local)
+function hoy(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}

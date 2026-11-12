@@ -26,6 +26,18 @@ Content-Type: application/json
   "origen": "etsy"
 }
 
+### Crear un cliente de Instagram
+POST {{api}}/clientes
+Content-Type: application/json
+
+{
+  "nombre": "Laura García",
+  "email": "laura@gmail.com",
+  "usuario": "laura_crafts",
+  "origen": "instagram"
+}
+
+
 ### Crear un cliente en persona (el contacto es opcional)
 POST {{api}}/clientes
 Content-Type: application/json

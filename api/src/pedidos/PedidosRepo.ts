@@ -1,0 +1,81 @@
+import { db } from "../db/conexion.js";
+import { Repositorio } from "../comun/Repositorio.js";
+import type { Estado, FiltroPedidos } from "./esquemas.js";
+
+export interface Pedido {
+  id: number;
+  cliente_id: number;
+  cliente_nombre: string;
+  fecha: string;
+  fecha_entrega: string | null;
+  estado: Estado;
+  envio_cent: number;
+  descuento_pct: number;
+  notas: string | null;
+  subtotal_cent: number; // suma de cantidad × precio de sus líneas
+}
+
+export interface Linea {
+  id: number;
+  producto_id: number;
+  producto_nombre: string;
+  material_id: number;
+  material_nombre: string;
+  color: string;
+  cantidad: number;
+  precio_unidad_cent: number;
+  importe_cent: number; // cantidad × precio por unidad
+}
+
+// Para crear, cambiar y borrar se reutiliza el repositorio genérico
+const pedidos = new Repositorio<{ id: number }>("pedidos");
+const lineas = new Repositorio("lineas_pedido");
+
+// Pedido con el nombre del cliente y el subtotal calculado a partir de sus líneas
+const SELECT_PEDIDOS = `
+  SELECT p.*, c.nombre AS cliente_nombre,
+    (SELECT COALESCE(SUM(l.cantidad * l.precio_unidad_cent), 0)
+       FROM lineas_pedido l WHERE l.pedido_id = p.id) AS subtotal_cent
+  FROM pedidos p
+  JOIN clientes c ON c.id = p.cliente_id`;
+
+export const PedidosRepo = {
+  // Cada filtro solo se aplica si tiene valor ("x IS NULL OR ..." lo ignora si no)
+  listar({ estado, cliente_id, mes }: FiltroPedidos): Pedido[] {
+    const sql = `${SELECT_PEDIDOS}
+      WHERE (:estado IS NULL OR p.estado = :estado)
+        AND (:cliente_id IS NULL OR p.cliente_id = :cliente_id)
+        AND (:mes IS NULL OR substr(p.fecha, 1, 7) = :mes)
+      ORDER BY p.fecha DESC, p.id DESC`;
+    const parametros = { estado: estado ?? null, cliente_id: cliente_id ?? null, mes: mes ?? null };
+    return db.prepare(sql).all(parametros) as unknown as Pedido[];
+  },
+
+  buscar(id: number): Pedido | undefined {
+    return db.prepare(`${SELECT_PEDIDOS} WHERE p.id = ?`).get(id) as unknown as Pedido | undefined;
+  },
+
+  lineas(pedidoId: number): Linea[] {
+    const sql = `
+      SELECT l.id, l.producto_id, pr.nombre AS producto_nombre, l.material_id, m.nombre AS material_nombre,
+             l.color, l.cantidad, l.precio_unidad_cent, l.cantidad * l.precio_unidad_cent AS importe_cent
+      FROM lineas_pedido l
+      JOIN productos pr ON pr.id = l.producto_id
+      JOIN materiales m ON m.id = l.material_id
+      WHERE l.pedido_id = ?
+      ORDER BY l.id`;
+    return db.prepare(sql).all(pedidoId) as unknown as Linea[];
+  },
+
+  crear: (datos: object): number => pedidos.crear(datos).id,
+  actualizar: (id: number, cambios: object) => pedidos.actualizar(id, cambios),
+  borrar: (id: number) => pedidos.borrar(id),
+
+  guardarLineas(pedidoId: number, nuevas: object[]): void {
+    for (const linea of nuevas) lineas.crear({ ...linea, pedido_id: pedidoId });
+  },
+
+  borrarLineas(pedidoId: number): void {
+    db.prepare("DELETE FROM lineas_pedido WHERE pedido_id = ?").run(pedidoId);
+  },
+};

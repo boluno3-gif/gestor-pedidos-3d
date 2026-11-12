@@ -16,6 +16,19 @@ db.exec("PRAGMA foreign_keys = ON");
 
 migrar();
 
+// Transacción: o se hace todo lo de dentro, o nada (si algo falla, se deshace)
+export function transaccion<R>(operacion: () => R): R {
+  db.exec("BEGIN");
+  try {
+    const resultado = operacion();
+    db.exec("COMMIT");
+    return resultado;
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
+}
+
 // Aplica, en orden, las migraciones que aún no se han ejecutado.
 // La versión actual se guarda en la propia base de datos (PRAGMA user_version).
 function migrar(): void {
@@ -28,16 +41,10 @@ function migrar(): void {
     .sort((a, b) => a.version - b.version);
 
   for (const { archivo, version } of pendientes) {
-    // Transacción: o se aplica la migración entera, o nada
-    db.exec("BEGIN");
-    try {
+    transaccion(() => {
       db.exec(readFileSync(join(CARPETA_MIGRACIONES, archivo), "utf8"));
       db.exec(`PRAGMA user_version = ${version}`);
-      db.exec("COMMIT");
-      console.log(`Migración aplicada: ${archivo}`);
-    } catch (error) {
-      db.exec("ROLLBACK");
-      throw error;
-    }
+    });
+    console.log(`Migración aplicada: ${archivo}`);
   }
 }

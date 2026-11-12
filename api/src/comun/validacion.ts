@@ -30,6 +30,7 @@ export const campo = {
   entero: (minimo: number) =>
     z.int({ error: obligatorio("un número entero") }).min(minimo, `debe ser ${minimo} o más`),
   activo: () => z.literal([0, 1], "debe ser 0 o 1").optional(), // si no se indica, la base de datos pone 1
+  fecha: () => z.iso.date("debe ser una fecha AAAA-MM-DD"),
 };
 
 // Para PATCH: los mismos campos, todos opcionales, pero al menos uno
