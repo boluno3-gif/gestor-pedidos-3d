@@ -1,7 +1,7 @@
 import type { z } from "zod";
 import { ErrorApi, esErrorSqlite, SQLITE_FOREIGN_KEY, SQLITE_UNIQUE } from "./errores.js";
 import { Repositorio } from "./Repositorio.js";
-import { esquemaId, validar } from "./validacion.js";
+import { esquemaCambios, esquemaId, validar } from "./validacion.js";
 
 interface Configuracion<E extends z.ZodObject> {
   tabla: string;
@@ -18,13 +18,11 @@ type Fila<E extends z.ZodObject> = { id: number } & z.output<E>;
 // Coordina: validar los datos -> llamar al repositorio -> traducir los errores.
 export class FachadaCrud<E extends z.ZodObject> {
   private readonly repo: Repositorio<Fila<E>>;
-  private readonly esquemaCambios; // como el esquema, pero todos los campos opcionales
+  private readonly esquemaCambios;
 
   constructor(private readonly config: Configuracion<E>) {
     this.repo = new Repositorio(config.tabla);
-    this.esquemaCambios = config.esquema
-      .partial()
-      .refine((cambios) => Object.keys(cambios).length > 0, "No se ha indicado ningún campo para cambiar");
+    this.esquemaCambios = esquemaCambios(config.esquema);
   }
 
   // ?buscar=texto se trata aparte: busca el texto dentro de varias columnas
@@ -36,7 +34,12 @@ export class FachadaCrud<E extends z.ZodObject> {
   }
 
   obtener(id: unknown): Fila<E> {
-    return this.repo.buscar(validar(esquemaId, id)) ?? this.noEncontrado();
+    return this.obtenerPorId(validar(esquemaId, id));
+  }
+
+  // Para otras fachadas, que ya tienen el id validado como número
+  obtenerPorId(id: number): Fila<E> {
+    return this.repo.buscar(id) ?? this.noEncontrado();
   }
 
   crear(datos: unknown): Fila<E> {

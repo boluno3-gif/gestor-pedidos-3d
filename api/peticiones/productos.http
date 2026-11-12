@@ -12,14 +12,15 @@ GET {{api}}/productos?activo=1
 ### Ver un producto
 GET {{api}}/productos/1
 
-### Crear un producto (tiempo en minutos: 150 = 2 h 30 min)
+### Crear un producto (minutos = impresión; minutos_trabajo = mi trabajo, opcional)
 POST {{api}}/productos
 Content-Type: application/json
 
 {
   "nombre": "Dragón articulado",
   "gramos": 50,
-  "minutos": 150
+  "minutos": 150,
+  "minutos_trabajo": 10
 }
 
 ### Cambiar los gramos y el tiempo

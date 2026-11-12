@@ -1,0 +1,13 @@
+# Pruebas de /pedidos con la extensión REST Client.
+# Pulsa "Send Request" encima de cada petición. Las peticiones se separan con ###.
+
+@api = http://localhost:3000
+
+### Precio sugerido de una pieza, con su desglose (producto 1 en material 1)
+GET {{api}}/pedidos/precio?producto_id=1&material_id=1
+
+### ERROR: falta el material (400)
+GET {{api}}/pedidos/precio?producto_id=1
+
+### ERROR: el producto no existe (404)
+GET {{api}}/pedidos/precio?producto_id=999&material_id=1

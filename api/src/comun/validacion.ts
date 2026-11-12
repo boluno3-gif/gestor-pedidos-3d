@@ -32,9 +32,15 @@ export const campo = {
   activo: () => z.literal([0, 1], "debe ser 0 o 1").optional(), // si no se indica, la base de datos pone 1
 };
 
-// El :id de la URL llega como texto: se comprueba que sean solo cifras y se convierte a número
+// Para PATCH: los mismos campos, todos opcionales, pero al menos uno
+export const esquemaCambios = <E extends z.ZodObject>(esquema: E) =>
+  esquema
+    .partial()
+    .refine((cambios) => Object.keys(cambios).length > 0, "No se ha indicado ningún campo para cambiar");
+
+// Los id de la URL llegan como texto: se comprueba que sean solo cifras y se convierte a número
 export const esquemaId = z
-  .string()
+  .string({ error: obligatorio("un número entero positivo") })
   .regex(/^[1-9]\d*$/, "El id debe ser un número entero positivo")
   .transform(Number);
 

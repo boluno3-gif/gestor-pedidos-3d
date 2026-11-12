@@ -1,0 +1,32 @@
+# Ajustes del cálculo del precio (solo hay una fila).
+# Pulsa "Send Request" encima de cada petición.
+
+@api = http://localhost:3000
+
+### Ver los ajustes
+GET {{api}}/ajustes
+
+### Cambiar el margen (40 = 40 %)
+PATCH {{api}}/ajustes
+Content-Type: application/json
+
+{
+  "margen_pct": 40
+}
+
+### Cambiar el coste de la máquina y la mano de obra (en céntimos por hora)
+PATCH {{api}}/ajustes
+Content-Type: application/json
+
+{
+  "maquina_hora_cent": 21,
+  "mano_obra_hora_cent": 1000
+}
+
+### ERROR: margen negativo (400)
+PATCH {{api}}/ajustes
+Content-Type: application/json
+
+{
+  "margen_pct": -1
+}
