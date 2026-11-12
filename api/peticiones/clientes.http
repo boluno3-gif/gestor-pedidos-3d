@@ -1,0 +1,74 @@
+# Pruebas de /clientes con la extensión REST Client.
+# Pulsa "Send Request" encima de cada petición. Las peticiones se separan con ###.
+
+@api = http://localhost:3000
+
+### Listar todos los clientes
+GET {{api}}/clientes
+
+### Buscar por nombre, email, teléfono o usuario
+GET {{api}}/clientes?buscar=ana
+
+### Filtrar por origen (etsy, instagram o persona)
+GET {{api}}/clientes?origen=etsy
+
+### Ver un cliente
+GET {{api}}/clientes/1
+
+### Crear un cliente de Etsy
+POST {{api}}/clientes
+Content-Type: application/json
+
+{
+  "nombre": "Ana López",
+  "email": "ana@correo.es",
+  "usuario": "ana_3d",
+  "origen": "etsy"
+}
+
+### Crear un cliente en persona (el contacto es opcional)
+POST {{api}}/clientes
+Content-Type: application/json
+
+{
+  "nombre": "Pepe",
+  "origen": "persona"
+}
+
+### Añadir el teléfono
+PATCH {{api}}/clientes/1
+Content-Type: application/json
+
+{
+  "telefono": "+34 600 123 456"
+}
+
+### Quitar el email (null = dejarlo vacío)
+PATCH {{api}}/clientes/1
+Content-Type: application/json
+
+{
+  "email": null
+}
+
+### Borrar (solo si no tiene pedidos)
+DELETE {{api}}/clientes/2
+
+### ERROR: email, teléfono y origen no válidos (400)
+POST {{api}}/clientes
+Content-Type: application/json
+
+{
+  "nombre": "Prueba",
+  "email": "ana@",
+  "telefono": "abc",
+  "origen": "tiktok"
+}
+
+### ERROR: falta el nombre (400)
+POST {{api}}/clientes
+Content-Type: application/json
+
+{
+  "origen": "persona"
+}

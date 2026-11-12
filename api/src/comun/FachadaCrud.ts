@@ -8,6 +8,7 @@ interface Configuracion<E extends z.ZodObject> {
   nombre: string; // en singular, para los mensajes: "material", "producto"...
   esquema: E; // campos que se pueden crear o cambiar
   esquemaFiltro: z.ZodType<object>; // filtros permitidos en GET /?...
+  camposBusqueda?: string[]; // columnas donde busca ?buscar=texto
 }
 
 // Fila completa de la tabla: los campos del esquema más el id
@@ -26,8 +27,12 @@ export class FachadaCrud<E extends z.ZodObject> {
       .refine((cambios) => Object.keys(cambios).length > 0, "No se ha indicado ningún campo para cambiar");
   }
 
+  // ?buscar=texto se trata aparte: busca el texto dentro de varias columnas
   listar(filtros: unknown): Fila<E>[] {
-    return this.repo.listar(validar(this.config.esquemaFiltro, filtros));
+    const { buscar, ...iguales } = validar(this.config.esquemaFiltro, filtros) as { buscar?: string };
+    const { camposBusqueda } = this.config;
+    const busqueda = buscar && camposBusqueda ? { campos: camposBusqueda, texto: buscar } : undefined;
+    return this.repo.listar(iguales, busqueda);
   }
 
   obtener(id: unknown): Fila<E> {
@@ -64,7 +69,9 @@ export class FachadaCrud<E extends z.ZodObject> {
         throw new ErrorApi(409, `Ya existe un ${nombre} con ese nombre`);
       }
       if (esErrorSqlite(error, SQLITE_FOREIGN_KEY)) {
-        throw new ErrorApi(409, `No se puede borrar: el ${nombre} se usa en algún pedido. Desactívalo con "activo": 0`);
+        // Solo se sugiere desactivar si la tabla tiene la columna "activo"
+        const consejo = "activo" in this.config.esquema.shape ? '. Desactívalo con "activo": 0' : "";
+        throw new ErrorApi(409, `No se puede borrar: el ${nombre} aparece en algún pedido${consejo}`);
       }
       throw error;
     }

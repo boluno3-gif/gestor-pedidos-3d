@@ -10,10 +10,16 @@ export class Repositorio<Fila> {
   constructor(private readonly tabla: string) {}
 
   // Ejemplo: listar({ activo: 1 }) -> SELECT * FROM tabla WHERE activo = :activo
-  listar(filtros: object = {}): Fila[] {
+  // Con búsqueda, añade: AND (nombre LIKE '%ana%' OR email LIKE '%ana%' ...)
+  listar(filtros: object = {}, busqueda?: { campos: string[]; texto: string }): Fila[] {
     const condiciones = Object.keys(filtros).map((campo) => `${campo} = :${campo}`);
+    const parametros: Datos = { ...(filtros as Datos) };
+    if (busqueda) {
+      condiciones.push(`(${busqueda.campos.map((campo) => `${campo} LIKE :buscar`).join(" OR ")})`);
+      parametros.buscar = `%${busqueda.texto}%`; // % = cualquier texto delante o detrás
+    }
     const where = condiciones.length ? `WHERE ${condiciones.join(" AND ")}` : "";
-    return db.prepare(`SELECT * FROM ${this.tabla} ${where} ORDER BY id`).all(filtros as Datos) as Fila[];
+    return db.prepare(`SELECT * FROM ${this.tabla} ${where} ORDER BY id`).all(parametros) as Fila[];
   }
 
   buscar(id: number): Fila | undefined {

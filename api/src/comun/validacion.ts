@@ -1,8 +1,12 @@
 import { z } from "zod";
 import { ErrorApi } from "./errores.js";
 
-// Mensajes de error de Zod en español
+// Mensajes de Zod en español, y uno propio para los campos que no existen
 z.config(z.locales.es());
+z.config({
+  customError: (problema) =>
+    problema.code === "unrecognized_keys" ? `Campo no permitido: ${problema.keys.join(", ")}` : undefined,
+});
 
 // Comprueba los datos con un esquema de Zod; si no son válidos, lanza un error 400
 export function validar<E extends z.ZodType>(esquema: E, datos: unknown): z.output<E> {
@@ -16,13 +20,25 @@ export function validar<E extends z.ZodType>(esquema: E, datos: unknown): z.outp
   return resultado.data;
 }
 
-// Piezas reutilizables
+// Mensaje cuando falta el campo o tiene un tipo equivocado (texto en vez de número...)
+const obligatorio = (tipo: string) => (problema: { input: unknown }) =>
+  problema.input === undefined ? "es obligatorio" : `debe ser ${tipo}`;
+
+// Campos reutilizables con mensajes claros (validar() añade delante el nombre del campo)
+export const campo = {
+  texto: () => z.string({ error: obligatorio("un texto") }).trim().min(1, "no puede estar vacío"),
+  entero: (minimo: number) =>
+    z.int({ error: obligatorio("un número entero") }).min(minimo, `debe ser ${minimo} o más`),
+  activo: () => z.literal([0, 1], "debe ser 0 o 1").optional(), // si no se indica, la base de datos pone 1
+};
+
 // El :id de la URL llega como texto: se comprueba que sean solo cifras y se convierte a número
 export const esquemaId = z
   .string()
   .regex(/^[1-9]\d*$/, "El id debe ser un número entero positivo")
   .transform(Number);
-export const campoActivo = z.literal([0, 1]).optional(); // si no se indica, la base de datos pone 1
+
+// ?activo=1 en la URL
 export const filtroActivo = z.strictObject({
-  activo: z.enum(["0", "1"]).transform(Number).optional(), // ?activo=1 en la URL
+  activo: z.enum(["0", "1"], "debe ser 0 o 1").transform(Number).optional(),
 });

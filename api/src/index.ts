@@ -2,6 +2,7 @@ import express from "express";
 import "./db/conexion.js"; // abre la base de datos y aplica las migraciones
 import { gestorErrores, rutaNoEncontrada } from "./comun/errores.js";
 import { rutasCrud } from "./comun/rutasCrud.js";
+import { ClientesFacade } from "./clientes/ClientesFacade.js";
 import { MaterialesFacade } from "./materiales/MaterialesFacade.js";
 import { ProductosFacade } from "./productos/ProductosFacade.js";
 
@@ -19,6 +20,7 @@ app.get("/salud", (_req, res) => {
 
 app.use("/materiales", rutasCrud(MaterialesFacade));
 app.use("/productos", rutasCrud(ProductosFacade));
+app.use("/clientes", rutasCrud(ClientesFacade));
 
 // Siempre al final: rutas que no existen y errores
 app.use(rutaNoEncontrada);
