@@ -1,0 +1,62 @@
+# Pruebas de /materiales con la extensión REST Client.
+# Pulsa "Send Request" encima de cada petición. Las peticiones se separan con ###.
+
+@api = http://localhost:3000
+
+### Listar todos los materiales
+GET {{api}}/materiales
+
+### Listar solo los activos
+GET {{api}}/materiales?activo=1
+
+### Ver un material
+GET {{api}}/materiales/1
+
+### Crear un material (precio en céntimos: 2000 = 20,00 €/kg)
+POST {{api}}/materiales
+Content-Type: application/json
+
+{
+  "nombre": "PLA",
+  "precio_kilo_cent": 2000
+}
+
+### Cambiar el precio
+PATCH {{api}}/materiales/1
+Content-Type: application/json
+
+{
+  "precio_kilo_cent": 2200
+}
+
+### Retirar del catálogo (sin borrarlo)
+PATCH {{api}}/materiales/1
+Content-Type: application/json
+
+{
+  "activo": 0
+}
+
+### Borrar (solo si no se usa en ningún pedido)
+DELETE {{api}}/materiales/1
+
+### ERROR: datos no válidos (400)
+POST {{api}}/materiales
+Content-Type: application/json
+
+{
+  "nombre": "",
+  "precio_kilo_cent": -5
+}
+
+### ERROR: nombre repetido (409). Ejecuta antes "Crear un material"
+POST {{api}}/materiales
+Content-Type: application/json
+
+{
+  "nombre": "PLA",
+  "precio_kilo_cent": 1800
+}
+
+### ERROR: no existe (404)
+GET {{api}}/materiales/999

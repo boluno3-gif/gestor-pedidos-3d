@@ -1,0 +1,72 @@
+import type { z } from "zod";
+import { ErrorApi, esErrorSqlite, SQLITE_FOREIGN_KEY, SQLITE_UNIQUE } from "./errores.js";
+import { Repositorio } from "./Repositorio.js";
+import { esquemaId, validar } from "./validacion.js";
+
+interface Configuracion<E extends z.ZodObject> {
+  tabla: string;
+  nombre: string; // en singular, para los mensajes: "material", "producto"...
+  esquema: E; // campos que se pueden crear o cambiar
+  esquemaFiltro: z.ZodType<object>; // filtros permitidos en GET /?...
+}
+
+// Fila completa de la tabla: los campos del esquema más el id
+type Fila<E extends z.ZodObject> = { id: number } & z.output<E>;
+
+// Fachada base para las operaciones CRUD (crear, leer, actualizar, borrar).
+// Coordina: validar los datos -> llamar al repositorio -> traducir los errores.
+export class FachadaCrud<E extends z.ZodObject> {
+  private readonly repo: Repositorio<Fila<E>>;
+  private readonly esquemaCambios; // como el esquema, pero todos los campos opcionales
+
+  constructor(private readonly config: Configuracion<E>) {
+    this.repo = new Repositorio(config.tabla);
+    this.esquemaCambios = config.esquema
+      .partial()
+      .refine((cambios) => Object.keys(cambios).length > 0, "No se ha indicado ningún campo para cambiar");
+  }
+
+  listar(filtros: unknown): Fila<E>[] {
+    return this.repo.listar(validar(this.config.esquemaFiltro, filtros));
+  }
+
+  obtener(id: unknown): Fila<E> {
+    return this.repo.buscar(validar(esquemaId, id)) ?? this.noEncontrado();
+  }
+
+  crear(datos: unknown): Fila<E> {
+    const nuevo = validar(this.config.esquema, datos);
+    return this.traducirErrores(() => this.repo.crear(nuevo));
+  }
+
+  actualizar(id: unknown, datos: unknown): Fila<E> {
+    const idValido = validar(esquemaId, id);
+    const cambios = validar(this.esquemaCambios, datos);
+    return this.traducirErrores(() => this.repo.actualizar(idValido, cambios)) ?? this.noEncontrado();
+  }
+
+  borrar(id: unknown): void {
+    const idValido = validar(esquemaId, id);
+    if (!this.traducirErrores(() => this.repo.borrar(idValido))) this.noEncontrado();
+  }
+
+  private noEncontrado(): never {
+    throw new ErrorApi(404, `No existe ningún ${this.config.nombre} con ese id`);
+  }
+
+  // Convierte los errores de SQLite en errores 409 (conflicto) con un mensaje claro
+  private traducirErrores<R>(operacion: () => R): R {
+    try {
+      return operacion();
+    } catch (error) {
+      const { nombre } = this.config;
+      if (esErrorSqlite(error, SQLITE_UNIQUE)) {
+        throw new ErrorApi(409, `Ya existe un ${nombre} con ese nombre`);
+      }
+      if (esErrorSqlite(error, SQLITE_FOREIGN_KEY)) {
+        throw new ErrorApi(409, `No se puede borrar: el ${nombre} se usa en algún pedido. Desactívalo con "activo": 0`);
+      }
+      throw error;
+    }
+  }
+}

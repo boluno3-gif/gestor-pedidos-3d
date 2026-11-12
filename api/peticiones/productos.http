@@ -1,0 +1,57 @@
+# Pruebas de /productos con la extensión REST Client.
+# Pulsa "Send Request" encima de cada petición. Las peticiones se separan con ###.
+
+@api = http://localhost:3000
+
+### Listar todos los productos
+GET {{api}}/productos
+
+### Listar solo los activos
+GET {{api}}/productos?activo=1
+
+### Ver un producto
+GET {{api}}/productos/1
+
+### Crear un producto (tiempo en minutos: 150 = 2 h 30 min)
+POST {{api}}/productos
+Content-Type: application/json
+
+{
+  "nombre": "Dragón articulado",
+  "gramos": 50,
+  "minutos": 150
+}
+
+### Cambiar los gramos y el tiempo
+PATCH {{api}}/productos/1
+Content-Type: application/json
+
+{
+  "gramos": 55,
+  "minutos": 160
+}
+
+### Retirar del catálogo (sin borrarlo)
+PATCH {{api}}/productos/1
+Content-Type: application/json
+
+{
+  "activo": 0
+}
+
+### Borrar (solo si no se usa en ningún pedido)
+DELETE {{api}}/productos/1
+
+### ERROR: campo desconocido y minutos con decimales (400)
+POST {{api}}/productos
+Content-Type: application/json
+
+{
+  "nombre": "Llavero",
+  "gramos": 8,
+  "minutos": 20.5,
+  "precio": 3
+}
+
+### ERROR: id no válido (400)
+GET {{api}}/productos/abc

@@ -1,5 +1,9 @@
 import express from "express";
 import "./db/conexion.js"; // abre la base de datos y aplica las migraciones
+import { gestorErrores, rutaNoEncontrada } from "./comun/errores.js";
+import { rutasCrud } from "./comun/rutasCrud.js";
+import { MaterialesFacade } from "./materiales/MaterialesFacade.js";
+import { ProductosFacade } from "./productos/ProductosFacade.js";
 
 const app = express();
 // Puerto de la variable de entorno PORT, o 3000 si no existe
@@ -12,5 +16,12 @@ app.use(express.json());
 app.get("/salud", (_req, res) => {
   res.json({ ok: true });
 });
+
+app.use("/materiales", rutasCrud(MaterialesFacade));
+app.use("/productos", rutasCrud(ProductosFacade));
+
+// Siempre al final: rutas que no existen y errores
+app.use(rutaNoEncontrada);
+app.use(gestorErrores);
 
 app.listen(PORT, () => console.log(`API en http://localhost:${PORT}`));
