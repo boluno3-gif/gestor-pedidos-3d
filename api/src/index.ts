@@ -1,4 +1,5 @@
 import express from "express";
+import "./db/conexion.js"; // abre la base de datos y aplica las migraciones
 
 const app = express();
 // Puerto de la variable de entorno PORT, o 3000 si no existe
