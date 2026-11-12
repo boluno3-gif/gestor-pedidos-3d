@@ -1,0 +1,23 @@
+# Dependencias
+node_modules/
+
+# Código compilado
+dist/
+
+# Base de datos local
+api/data/
+
+# Variables de entorno (contraseñas, claves...)
+.env
+.env.*
+
+# Logs
+*.log
+npm-debug.log*
+
+# Archivos del sistema
+Thumbs.db
+.DS_Store
+
+# Diario de prácticas personal
+RESUMEN.txt
