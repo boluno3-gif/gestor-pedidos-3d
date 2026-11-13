@@ -1,12 +1,10 @@
-import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
-import { pedir } from "../../api";
 import AvisoEntrega from "../../componentes/AvisoEntrega";
+import CampoAjuste from "../../componentes/CampoAjuste";
 import ConDatos from "../../componentes/ConDatos";
 import EstadoPedido from "../../componentes/EstadoPedido";
 import { duracion, fecha } from "../../formato";
 import type { ColaImpresion } from "../../tipos";
-import { useAccion } from "../../useAccion";
 import { useDatos } from "../../useDatos";
 import estilos from "./Cola.module.css";
 
@@ -26,7 +24,8 @@ export default function Cola() {
               <p>
                 Quedan <strong>{duracion(c.minutos)}</strong> de impresión en {c.pedidos.length} pedidos.
               </p>
-              <HorasAlDia actuales={c.horas_impresion_dia} alGuardar={cola.recargar} />
+              <CampoAjuste etiqueta="Horas de impresión al día" nombre="horas_impresion_dia"
+                valor={c.horas_impresion_dia} min={1} max={24} alGuardar={cola.recargar} />
             </div>
 
             {c.pedidos.length === 0 ? (
@@ -79,27 +78,5 @@ export default function Cola() {
         )}
       </ConDatos>
     </>
-  );
-}
-
-// Casilla para cambiar las horas de impresión al día (se guarda en los ajustes)
-function HorasAlDia({ actuales, alGuardar }: { actuales: number; alGuardar: () => void }) {
-  const [horas, setHoras] = useState(String(actuales));
-  const { aviso, ejecutar } = useAccion(alGuardar);
-
-  function guardar(evento: FormEvent) {
-    evento.preventDefault();
-    ejecutar(() => pedir("/ajustes", { metodo: "PATCH", datos: { horas_impresion_dia: Number(horas) } }));
-  }
-
-  return (
-    <form className={estilos.horas} onSubmit={guardar}>
-      <label>
-        Horas de impresión al día{" "}
-        <input type="number" min="1" max="24" required value={horas} onChange={(e) => setHoras(e.target.value)} />
-      </label>
-      <button className="secundario" disabled={horas === String(actuales)}>Guardar</button>
-      {aviso && <span className="error">{aviso}</span>}
-    </form>
   );
 }

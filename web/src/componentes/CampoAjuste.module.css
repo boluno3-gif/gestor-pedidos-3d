@@ -1,0 +1,9 @@
+.ajuste {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ajuste input {
+  width: 5rem;
+}

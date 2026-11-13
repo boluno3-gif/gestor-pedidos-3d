@@ -8,6 +8,7 @@ import { ClientesFacade } from "./clientes/ClientesFacade.js";
 import { MaterialesFacade } from "./materiales/MaterialesFacade.js";
 import { rutasPedidos } from "./pedidos/rutas.js";
 import { ProductosFacade } from "./productos/ProductosFacade.js";
+import { rutasStock } from "./stock/rutas.js";
 
 const app = express();
 // Puerto de la variable de entorno PORT, o 3000 si no existe
@@ -26,6 +27,7 @@ app.use("/productos", rutasCrud(ProductosFacade));
 app.use("/clientes", rutasCrud(ClientesFacade));
 app.use("/ajustes", rutasAjustes);
 app.use("/pedidos", rutasPedidos);
+app.use("/stock", rutasStock);
 
 // Siempre al final: rutas que no existen y errores
 app.use(rutaNoEncontrada);

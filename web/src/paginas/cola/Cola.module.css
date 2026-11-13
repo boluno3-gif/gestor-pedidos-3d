@@ -11,16 +11,6 @@
   margin: 0;
 }
 
-.horas {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.horas input {
-  width: 4rem;
-}
-
 /* Al pulsar una fila se abre el pedido */
 .fila {
   cursor: pointer;

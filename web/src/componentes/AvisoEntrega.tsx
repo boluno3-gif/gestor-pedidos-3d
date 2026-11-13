@@ -1,6 +1,6 @@
 import { diasHasta } from "../formato";
 import type { Estado } from "../tipos";
-import estilos from "./AvisoEntrega.module.css";
+import Etiqueta from "./Etiqueta";
 
 const DIAS_AVISO = 7; // se avisa desde una semana antes
 
@@ -12,5 +12,5 @@ export default function AvisoEntrega({ fechaEntrega, estado }: { fechaEntrega: s
   if (dias > DIAS_AVISO) return null;
 
   const texto = dias < 0 ? "Va tarde" : dias === 0 ? "Hoy" : dias === 1 ? "Mañana" : `Faltan ${dias} días`;
-  return <span className={`${estilos.aviso} ${dias < 0 ? estilos.tarde : estilos.pronto}`}>{texto}</span>;
+  return <Etiqueta color={dias < 0 ? "rojo" : "naranja"}>{texto}</Etiqueta>;
 }

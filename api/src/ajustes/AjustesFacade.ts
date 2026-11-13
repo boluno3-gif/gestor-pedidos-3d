@@ -7,6 +7,8 @@ const esquema = z.strictObject({
   mano_obra_hora_cent: campo.entero(0), // 1000 = 10,00 €/h
   margen_pct: campo.entero(0), // 40 = 40 %
   horas_impresion_dia: campo.entero(1).max(24, "debe ser 24 o menos"), // para la cola de impresión
+  stock_minimo_g: campo.entero(0), // avisar si quedarían menos gramos
+  stock_desde: campo.fecha(), // solo restan del stock los pedidos desde esta fecha
 });
 
 export type Ajustes = z.output<typeof esquema>;

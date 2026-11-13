@@ -37,6 +37,9 @@ export const textoDescuento = (tipo: string, valor: number | string) =>
 // "2026-11-30" -> "30/11/2026" (y nada si no hay fecha)
 export const fecha = (texto: string | null) => (texto ? texto.split("-").reverse().join("/") : "—");
 
+// 12500 -> "12.500 g" (en español, los números de 4 cifras no llevan punto: 1250 -> "1250 g")
+export const gramos = (g: number) => `${g.toLocaleString("es-ES")} g`;
+
 // 198 -> "3 h 18 min"
 export function duracion(minutos: number): string {
   const horas = Math.floor(minutos / 60);

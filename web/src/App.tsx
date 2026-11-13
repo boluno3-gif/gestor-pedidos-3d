@@ -5,12 +5,14 @@ import Cola from "./paginas/cola/Cola";
 import Panel from "./paginas/panel/Panel";
 import FormPedido from "./paginas/pedidos/FormPedido";
 import Pedidos from "./paginas/pedidos/Pedidos";
+import Stock from "./paginas/stock/Stock";
 
 // Menú: dirección y texto de cada pantalla
 const MENU = [
   { ruta: "/pedidos", texto: "Pedidos" },
   { ruta: "/pedidos/nuevo", texto: "Nuevo pedido" },
   { ruta: "/cola", texto: "Cola de impresión" },
+  { ruta: "/stock", texto: "Filamento" },
   { ruta: "/catalogo", texto: "Catálogo" },
   { ruta: "/panel", texto: "Resumen del mes" },
 ];
@@ -41,6 +43,7 @@ export default function App() {
           <Route path="/pedidos/nuevo" element={<FormPedido />} />
           <Route path="/pedidos/:id/editar" element={<FormPedido />} />
           <Route path="/cola" element={<Cola />} />
+          <Route path="/stock" element={<Stock />} />
           <Route path="/catalogo" element={<Catalogo />} />
           <Route path="/panel" element={<Panel />} />
           <Route path="*" element={<NoEncontrada />} />

@@ -1,0 +1,22 @@
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.cabecera h1 {
+  margin: 0;
+}
+
+.botones {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* Separación entre la casilla del mínimo y la tabla */
+.tabla {
+  margin-top: 1rem;
+}

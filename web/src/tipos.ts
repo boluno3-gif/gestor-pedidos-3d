@@ -106,6 +106,34 @@ export interface ColaImpresion {
   }[];
 }
 
+// Stock de filamento (GET /stock)
+export interface EstadoStock {
+  stock_minimo_g: number;
+  stock_desde: string; // solo restan los pedidos desde esta fecha
+  filamentos: {
+    material_id: number;
+    material_nombre: string;
+    color: string;
+    disponible_g: number; // comprado y ajustado, menos lo gastado en pedidos impresos
+    necesario_g: number; // para los pedidos pendientes e imprimiendo
+    queda_g: number; // lo que quedaría después de la cola
+    aviso: "no_llega" | "poco" | null;
+  }[];
+}
+
+// Compra de una bobina o ajuste a mano (GET /stock/movimientos)
+export interface Movimiento {
+  id: number;
+  fecha: string;
+  tipo: "compra" | "ajuste";
+  material_id: number;
+  material_nombre: string;
+  color: string;
+  gramos: number; // negativo = se quitó
+  precio_cent: number | null; // solo en las compras
+  nota: string | null;
+}
+
 // Pedido completo (GET /pedidos/:id)
 export interface PedidoDetalle extends Pedido {
   lineas: Linea[];
