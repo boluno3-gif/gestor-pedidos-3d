@@ -7,9 +7,11 @@ const RAIZ_API = join(import.meta.dirname, "..", "..");
 const CARPETA_DATOS = join(RAIZ_API, "data");
 const CARPETA_MIGRACIONES = join(RAIZ_API, "migraciones");
 
-// Abre (o crea) el archivo de la base de datos
-mkdirSync(CARPETA_DATOS, { recursive: true });
-export const db = new DatabaseSync(join(CARPETA_DATOS, "tienda.db"));
+// Abre (o crea) la base de datos: data/tienda.db, o la de BD_ARCHIVO.
+// Los tests usan BD_ARCHIVO=:memory:, una base de datos en memoria que se borra al terminar.
+const ARCHIVO = process.env.BD_ARCHIVO ?? join(CARPETA_DATOS, "tienda.db");
+if (ARCHIVO !== ":memory:") mkdirSync(CARPETA_DATOS, { recursive: true });
+export const db = new DatabaseSync(ARCHIVO);
 
 // SQLite no comprueba las claves foráneas si no se activa en cada conexión
 db.exec("PRAGMA foreign_keys = ON");
@@ -45,6 +47,6 @@ function migrar(): void {
       db.exec(readFileSync(join(CARPETA_MIGRACIONES, archivo), "utf8"));
       db.exec(`PRAGMA user_version = ${version}`);
     });
-    console.log(`Migración aplicada: ${archivo}`);
+    if (ARCHIVO !== ":memory:") console.log(`Migración aplicada: ${archivo}`); // en los tests, sin mensajes
   }
 }
