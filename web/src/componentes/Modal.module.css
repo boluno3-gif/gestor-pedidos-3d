@@ -1,0 +1,20 @@
+.modal {
+  width: min(420px, 90vw);
+  padding: 1.5rem;
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.2);
+}
+
+.ancha {
+  width: min(760px, 95vw);
+}
+
+/* Fondo oscuro detrás de la ventana */
+.modal::backdrop {
+  background: rgb(0 0 0 / 0.4);
+}
+
+.titulo {
+  margin: 0 0 1rem;
+}

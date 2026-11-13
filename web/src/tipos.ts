@@ -15,3 +15,61 @@ export interface Producto {
   minutos_trabajo: number;
   activo: 0 | 1;
 }
+
+export const ORIGENES = ["etsy", "instagram", "persona"] as const;
+
+export interface Cliente {
+  id: number;
+  nombre: string;
+  email: string | null;
+  telefono: string | null;
+  usuario: string | null;
+  origen: (typeof ORIGENES)[number];
+}
+
+// Precio sugerido de una pieza (GET /pedidos/precio)
+export interface Desglose {
+  material_cent: number;
+  maquina_cent: number;
+  mano_obra_cent: number;
+  coste_cent: number;
+  margen_cent: number;
+  precio_unidad_cent: number;
+}
+
+// En orden: un pedido avanza de izquierda a derecha
+export const ESTADOS = ["pendiente", "imprimiendo", "acabado", "enviado", "entregado"] as const;
+export type Estado = (typeof ESTADOS)[number];
+
+// Pedido tal como sale en la lista (GET /pedidos)
+export interface Pedido {
+  id: number;
+  cliente_id: number;
+  cliente_nombre: string;
+  fecha: string; // "2026-11-13"
+  fecha_entrega: string | null;
+  estado: Estado;
+  envio_cent: number;
+  descuento_pct: number;
+  notas: string | null;
+  subtotal_cent: number;
+  descuento_cent: number;
+  total_cent: number;
+}
+
+export interface Linea {
+  id: number;
+  producto_id: number;
+  producto_nombre: string;
+  material_id: number;
+  material_nombre: string;
+  color: string;
+  cantidad: number;
+  precio_unidad_cent: number;
+  importe_cent: number;
+}
+
+// Pedido completo (GET /pedidos/:id)
+export interface PedidoDetalle extends Pedido {
+  lineas: Linea[];
+}

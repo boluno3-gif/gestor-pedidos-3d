@@ -1,0 +1,40 @@
+/* Título de sección con su botón a la derecha */
+.encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 2rem;
+}
+
+.encabezado h2 {
+  margin: 0 0 0.75rem;
+}
+
+/* Botones de cada fila, a la derecha */
+.acciones {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Filas de lo que está retirado, más apagadas */
+.filaRetirada td {
+  color: var(--texto-suave);
+}
+
+/* Etiquetas de estado */
+.activo,
+.retirado {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+}
+
+.activo {
+  background: #e3f2e8;
+  color: var(--verde);
+}
+
+.retirado {
+  background: #eee;
+  color: var(--texto-suave);
+}

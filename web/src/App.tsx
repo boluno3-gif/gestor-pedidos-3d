@@ -1,6 +1,8 @@
 import { Navigate, NavLink, Route, Routes } from "react-router";
 import estilos from "./App.module.css";
-import Catalogo from "./paginas/Catalogo";
+import Catalogo from "./paginas/catalogo/Catalogo";
+import NuevoPedido from "./paginas/pedidos/NuevoPedido";
+import Pedidos from "./paginas/pedidos/Pedidos";
 
 // Menú: dirección y texto de cada pantalla
 const MENU = [
@@ -32,6 +34,8 @@ export default function App() {
       <main className={estilos.contenido}>
         <Routes>
           <Route path="/" element={<Navigate to="/pedidos" replace />} />
+          <Route path="/pedidos" element={<Pedidos />} />
+          <Route path="/pedidos/nuevo" element={<NuevoPedido />} />
           <Route path="/catalogo" element={<Catalogo />} />
           <Route path="*" element={<Proximamente />} />
         </Routes>

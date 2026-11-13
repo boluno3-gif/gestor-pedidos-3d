@@ -1,0 +1,14 @@
+.etiqueta {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+/* Un color por estado (las clases se llaman igual que los estados) */
+.pendiente { background: #fff1d6; color: #8a5a00; }
+.imprimiendo { background: #dceaff; color: #1d4f91; }
+.acabado { background: #efe1fb; color: #6b2fa0; }
+.enviado { background: #d8f3f0; color: #146c62; }
+.entregado { background: #e3f2e8; color: var(--verde); }

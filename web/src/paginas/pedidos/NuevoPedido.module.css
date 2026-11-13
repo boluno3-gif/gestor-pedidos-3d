@@ -1,0 +1,63 @@
+.seccion h2 {
+  margin: 0 0 0.75rem;
+}
+
+.cliente {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.cliente select {
+  flex: 1;
+}
+
+/* Tabla de piezas: las casillas ocupan toda la celda */
+.lineas td {
+  padding: 0.4rem;
+}
+
+.lineas :is(input, select) {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.lineas .corto {
+  width: 5.5rem;
+  text-align: right;
+}
+
+.ayuda {
+  margin: 0.5rem 0;
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
+
+/* Fechas, envío y descuento en dos columnas */
+.rejilla {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9rem;
+  margin-bottom: 0.9rem;
+}
+
+.totales {
+  display: grid;
+  grid-template-columns: max-content max-content;
+  gap: 0.4rem 1.5rem;
+  margin: 0 0 0 auto;
+}
+
+.totales dt {
+  color: var(--texto-suave);
+}
+
+.totales dd {
+  margin: 0;
+  text-align: right;
+}
+
+.total {
+  font-weight: 700;
+  font-size: 1.2rem;
+  color: var(--texto) !important;
+}

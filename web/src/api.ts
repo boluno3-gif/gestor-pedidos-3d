@@ -16,3 +16,8 @@ export async function pedir<T>(ruta: string, opciones: { metodo?: string; datos?
   }
   return cuerpo as T;
 }
+
+// Crear (POST) si no hay id, o cambiar (PATCH) si lo hay
+// Devuelve lo que ha quedado guardado (con su id, si es nuevo)
+export const guardar = <T = unknown>(ruta: string, id: number | undefined, datos: unknown) =>
+  id ? pedir<T>(`${ruta}/${id}`, { metodo: "PATCH", datos }) : pedir<T>(ruta, { metodo: "POST", datos });

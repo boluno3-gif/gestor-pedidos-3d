@@ -1,0 +1,49 @@
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  flex: 1;
+  font-size: 0.9rem;
+  color: var(--texto-suave);
+}
+
+/* Casillas: también las de fuera de un Campo (por ejemplo, las de una tabla) */
+.formulario input,
+.formulario select,
+.formulario textarea {
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+  background: var(--blanco);
+  font: inherit;
+  font-size: 1rem;
+  color: var(--texto);
+}
+
+.formulario :is(input, select, textarea):focus {
+  outline: 2px solid var(--terracota-claro);
+  border-color: var(--terracota);
+}
+
+.fila {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.fila input {
+  width: 4.5rem;
+}
+
+.botones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}

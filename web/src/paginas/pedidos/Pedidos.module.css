@@ -1,0 +1,99 @@
+/* --- Lista --- */
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.pestanas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.pestanas button {
+  text-transform: capitalize;
+}
+
+.mes {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--texto-suave);
+}
+
+.mes input {
+  padding: 0.4rem;
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+  font: inherit;
+}
+
+/* Las filas se pueden pulsar */
+.fila {
+  cursor: pointer;
+}
+
+.fila:hover td {
+  background: var(--terracota-claro);
+}
+
+.accion {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* --- Detalle --- */
+
+/* Lista de datos en dos columnas: nombre | valor */
+.datos,
+.totales {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.4rem 1.5rem;
+  margin: 0 0 1.25rem;
+}
+
+.datos dt,
+.totales dt {
+  color: var(--texto-suave);
+}
+
+.datos dd,
+.totales dd {
+  margin: 0;
+}
+
+/* Totales alineados a la derecha, debajo de la tabla */
+.totales {
+  width: max-content;
+  margin: 1rem 0 1.25rem auto;
+}
+
+.totales dd {
+  text-align: right;
+}
+
+.total {
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--texto) !important;
+}
+
+.estados {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--texto-suave);
+}
+
+.pie {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 1.5rem;
+}

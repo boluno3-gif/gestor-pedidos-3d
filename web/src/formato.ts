@@ -5,6 +5,21 @@ const formatoEuros = new Intl.NumberFormat("es-ES", { style: "currency", currenc
 // 1169 -> "11,69 €"
 export const euros = (centimos: number) => formatoEuros.format(centimos / 100);
 
+// Conversiones para los formularios (lo que escribes <-> lo que guarda la API)
+export const aCentimos = (euros: string) => Math.round(Number(euros) * 100); // "11.69" -> 1169
+export const aEuros = (centimos: number) => String(centimos / 100); // 1169 -> "11.69"
+export const aMinutos = (horas: string, minutos: string) => Number(horas) * 60 + Number(minutos);
+export const enHorasYMinutos = (total = 0) => [String(Math.floor(total / 60)), String(total % 60)]; // 198 -> ["3", "18"]
+
+// Fecha de hoy como "2026-11-13" (el formato de los <input type="date"> y de la API)
+export function hoy(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+// "2026-11-30" -> "30/11/2026" (y nada si no hay fecha)
+export const fecha = (texto: string | null) => (texto ? texto.split("-").reverse().join("/") : "—");
+
 // 198 -> "3 h 18 min"
 export function duracion(minutos: number): string {
   const horas = Math.floor(minutos / 60);

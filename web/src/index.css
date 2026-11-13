@@ -62,6 +62,38 @@ th.numero {
   text-align: right;
 }
 
+/* Botones: principal (terracota), secundario (blanco) y enlace (solo texto) */
+button {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--terracota);
+  border-radius: 6px;
+  background: var(--terracota);
+  color: var(--blanco);
+  font: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+button.secundario {
+  background: var(--blanco);
+  color: var(--terracota);
+}
+
+button.enlace {
+  padding: 0.2rem 0.4rem;
+  border: none;
+  background: none;
+  color: var(--terracota);
+}
+
+button.enlace:hover {
+  text-decoration: underline;
+}
+
 /* Mensajes de carga y de error */
 .aviso {
   color: var(--texto-suave);
