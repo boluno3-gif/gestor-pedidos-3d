@@ -1,5 +1,6 @@
 import express from "express";
 import "./db/conexion.js"; // abre la base de datos y aplica las migraciones
+import { copiaDelDia } from "./db/copia.js";
 import { gestorErrores, rutaNoEncontrada } from "./comun/errores.js";
 import { rutasCrud } from "./comun/rutasCrud.js";
 import { rutasAjustes } from "./ajustes/rutas.js";
@@ -30,4 +31,7 @@ app.use("/pedidos", rutasPedidos);
 app.use(rutaNoEncontrada);
 app.use(gestorErrores);
 
-app.listen(PORT, () => console.log(`API en http://localhost:${PORT}`));
+app.listen(PORT, () => {
+  console.log(`API en http://localhost:${PORT}`);
+  copiaDelDia();
+});

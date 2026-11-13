@@ -1,6 +1,7 @@
 import { AjustesFacade } from "../ajustes/AjustesFacade.js";
 import { ClientesFacade, ORIGENES } from "../clientes/ClientesFacade.js";
 import { ErrorApi } from "../comun/errores.js";
+import { hoy } from "../comun/fechas.js";
 import { esquemaId, validar } from "../comun/validacion.js";
 import { transaccion } from "../db/conexion.js";
 import { MaterialesFacade } from "../materiales/MaterialesFacade.js";
@@ -173,10 +174,4 @@ function comprobarFechas(fecha: string, fechaEntrega: string | null): void {
 // Suma un valor de cada elemento de una lista
 function suma<T>(lista: T[], valor: (elemento: T) => number): number {
   return lista.reduce((total, elemento) => total + valor(elemento), 0);
-}
-
-// Fecha de hoy en formato AAAA-MM-DD (hora local)
-function hoy(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }

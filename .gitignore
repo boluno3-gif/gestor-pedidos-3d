@@ -10,6 +10,7 @@ api/data/
 # Variables de entorno (contraseñas, claves...)
 .env
 .env.*
+!.env.example
 
 # Logs
 *.log
