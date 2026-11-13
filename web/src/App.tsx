@@ -37,6 +37,7 @@ export default function App() {
           <Route path="/" element={<Navigate to="/pedidos" replace />} />
           <Route path="/pedidos" element={<Pedidos />} />
           <Route path="/pedidos/nuevo" element={<FormPedido />} />
+          <Route path="/pedidos/:id/editar" element={<FormPedido />} />
           <Route path="/catalogo" element={<Catalogo />} />
           <Route path="/panel" element={<Panel />} />
           <Route path="*" element={<NoEncontrada />} />

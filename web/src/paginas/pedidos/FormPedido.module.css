@@ -26,6 +26,13 @@
   text-align: right;
 }
 
+/* Las piezas van en un <fieldset> para poder bloquearlas todas a la vez */
+.piezas {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
 .ayuda {
   margin: 0.5rem 0;
   font-size: 0.85rem;

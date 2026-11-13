@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router";
 import { pedir } from "../../api";
 import ConDatos from "../../componentes/ConDatos";
 import EstadoPedido from "../../componentes/EstadoPedido";
@@ -17,6 +18,7 @@ interface Props {
 
 // Ventana con todo el pedido: datos, piezas, totales y botones de estado
 export default function DetallePedido({ id, alCambiar, alCerrar }: Props) {
+  const navegar = useNavigate();
   const pedido = useDatos<PedidoDetalle>(`/pedidos/${id}`);
   const { aviso, ejecutar } = useAccion(() => {
     pedido.recargar();
@@ -89,7 +91,10 @@ export default function DetallePedido({ id, alCambiar, alCerrar }: Props) {
 
       <div className={estilos.pie}>
         <button className="enlace" onClick={borrar}>Borrar pedido</button>
-        <button onClick={alCerrar}>Cerrar</button>
+        <div className={estilos.botones}>
+          <button className="secundario" onClick={() => navegar(`/pedidos/${id}/editar`)}>Editar</button>
+          <button onClick={alCerrar}>Cerrar</button>
+        </div>
       </div>
     </Modal>
   );
