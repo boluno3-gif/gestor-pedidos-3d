@@ -1,0 +1,29 @@
+.seccion h2 {
+  margin: 0 0 0.75rem;
+}
+
+/* Casillas en columnas que se colocan solas según el ancho */
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.9rem;
+  margin-bottom: 0.5rem;
+}
+
+.ok {
+  color: var(--verde);
+  font-weight: 600;
+}
+
+/* El precio de ahora, debajo del nuevo y en gris */
+.antes {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+  text-decoration: line-through;
+}
+
+/* Si hay muchos materiales, la tabla se desplaza de lado sin romper la página */
+.desplazable {
+  overflow-x: auto;
+}

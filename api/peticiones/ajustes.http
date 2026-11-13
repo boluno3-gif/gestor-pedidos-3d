@@ -14,13 +14,33 @@ Content-Type: application/json
   "margen_pct": 40
 }
 
-### Cambiar el coste de la máquina y la mano de obra (en céntimos por hora)
+### Cambiar los datos de la máquina y la mano de obra
+# El coste de la máquina por hora (maquina_hora_cent) lo calcula la API:
+# luz (céntimos/kWh) × consumo (W ÷ 1000) + amortización (céntimos/hora)
 PATCH {{api}}/ajustes
 Content-Type: application/json
 
 {
-  "maquina_hora_cent": 21,
+  "luz_kwh_cent": 28,
+  "consumo_w": 105,
+  "amortizacion_hora_cent": 16,
   "mano_obra_hora_cent": 1000
+}
+
+### Vista previa: precios con un margen del 50 %, sin guardar
+POST {{api}}/ajustes/simulacion
+Content-Type: application/json
+
+{
+  "margen_pct": 50
+}
+
+### ERROR: el coste de la máquina no se escribe a mano (400)
+PATCH {{api}}/ajustes
+Content-Type: application/json
+
+{
+  "maquina_hora_cent": 21
 }
 
 ### ERROR: margen negativo (400)

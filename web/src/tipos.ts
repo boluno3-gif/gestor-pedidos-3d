@@ -173,6 +173,32 @@ export interface Inversion {
   recuperado_cent: number; // caja real acumulada desde el principio
 }
 
+// Ajustes (GET /ajustes). maquina_hora_cent lo calcula la API con la luz, el consumo y la amortización.
+export interface Ajustes {
+  luz_kwh_cent: number;
+  consumo_w: number;
+  amortizacion_hora_cent: number;
+  maquina_hora_cent: number;
+  mano_obra_hora_cent: number;
+  margen_pct: number;
+  horas_impresion_dia: number;
+  stock_minimo_g: number;
+  stock_desde: string;
+}
+
+// Vista previa de precios con otros ajustes (POST /ajustes/simulacion)
+export interface Simulacion {
+  maquina_hora_cent: number;
+  precios: {
+    producto_id: number;
+    producto_nombre: string;
+    material_id: number;
+    material_nombre: string;
+    actual_cent: number; // con los ajustes guardados
+    nuevo_cent: number; // con los ajustes escritos
+  }[];
+}
+
 // Pedido completo (GET /pedidos/:id)
 export interface PedidoDetalle extends Pedido {
   lineas: Linea[];

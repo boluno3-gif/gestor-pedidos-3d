@@ -26,7 +26,9 @@ export function iniciar() {
       });
     });
     await ok("PATCH", "/ajustes", {
-      maquina_hora_cent: 21, mano_obra_hora_cent: 1000, margen_pct: 40, horas_impresion_dia: 10, stock_minimo_g: 250,
+      // máquina: sin luz y 21 céntimos de amortización = 0,21 €/h
+      luz_kwh_cent: 0, consumo_w: 0, amortizacion_hora_cent: 21,
+      mano_obra_hora_cent: 1000, margen_pct: 40, horas_impresion_dia: 10, stock_minimo_g: 250,
     });
     datos.material_id = (await ok("POST", "/materiales", { nombre: "PLA prueba", precio_kilo_cent: 2000 })).id;
     datos.producto_id = (await ok("POST", "/productos", { nombre: "Pieza", gramos: 100, minutos: 120, minutos_trabajo: 30 })).id;

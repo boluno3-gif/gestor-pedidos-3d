@@ -7,7 +7,8 @@ import { suma } from "../src/comun/suma.js";
 import { calcularDescuento, calcularPrecio, calcularTotales } from "../src/pedidos/precio.js";
 
 const ajustes: Ajustes = {
-  maquina_hora_cent: 21, mano_obra_hora_cent: 1000, margen_pct: 40,
+  maquina_hora_cent: 21, luz_kwh_cent: 0, consumo_w: 0, amortizacion_hora_cent: 21,
+  mano_obra_hora_cent: 1000, margen_pct: 40,
   horas_impresion_dia: 10, stock_minimo_g: 250, stock_desde: "2026-01-01",
 };
 
