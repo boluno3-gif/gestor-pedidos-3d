@@ -1,0 +1,41 @@
+import { Navigate, NavLink, Route, Routes } from "react-router";
+import estilos from "./App.module.css";
+import Catalogo from "./paginas/Catalogo";
+
+// Menú: dirección y texto de cada pantalla
+const MENU = [
+  { ruta: "/pedidos", texto: "Pedidos" },
+  { ruta: "/pedidos/nuevo", texto: "Nuevo pedido" },
+  { ruta: "/catalogo", texto: "Catálogo" },
+  { ruta: "/panel", texto: "Resumen del mes" },
+];
+
+// Pantallas que aún no están hechas
+const Proximamente = () => <p className="aviso">Esta pantalla está en construcción.</p>;
+
+export default function App() {
+  return (
+    <>
+      <header className={estilos.cabecera}>
+        <span className={estilos.marca}>Gestor de pedidos 3D</span>
+        <nav className={estilos.menu}>
+          {MENU.map(({ ruta, texto }) => (
+            // NavLink marca como activo el enlace de la pantalla actual; "end" evita que
+            // /pedidos quede marcado también cuando estás en /pedidos/nuevo
+            <NavLink key={ruta} to={ruta} end className={({ isActive }) => (isActive ? estilos.activo : "")}>
+              {texto}
+            </NavLink>
+          ))}
+        </nav>
+      </header>
+
+      <main className={estilos.contenido}>
+        <Routes>
+          <Route path="/" element={<Navigate to="/pedidos" replace />} />
+          <Route path="/catalogo" element={<Catalogo />} />
+          <Route path="*" element={<Proximamente />} />
+        </Routes>
+      </main>
+    </>
+  );
+}

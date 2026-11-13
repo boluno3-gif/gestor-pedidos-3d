@@ -1,0 +1,75 @@
+/* Estilos generales de toda la aplicación */
+
+:root {
+  --terracota: #c0532f;
+  --terracota-claro: #f6e3db;
+  --texto: #2b2522;
+  --texto-suave: #7a706b;
+  --fondo: #faf7f5;
+  --blanco: #fff;
+  --borde: #e8e0db;
+  --verde: #2e7d4f;
+  --rojo: #b3261e;
+
+  font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+  color: var(--texto);
+  background: var(--fondo);
+}
+
+body {
+  margin: 0;
+}
+
+h1 {
+  margin: 0 0 1rem;
+  font-size: 1.6rem;
+}
+
+h2 {
+  margin: 2rem 0 0.75rem;
+  font-size: 1.2rem;
+}
+
+/* Tablas: las usan varias pantallas */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--blanco);
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+th,
+td {
+  padding: 0.6rem 0.9rem;
+  text-align: left;
+  border-bottom: 1px solid var(--borde);
+}
+
+th {
+  background: var(--terracota);
+  color: var(--blanco);
+  font-weight: 600;
+}
+
+tr:last-child td {
+  border-bottom: none;
+}
+
+td.numero,
+th.numero {
+  text-align: right;
+}
+
+/* Mensajes de carga y de error */
+.aviso {
+  color: var(--texto-suave);
+}
+
+.error {
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  background: #fdecea;
+  color: var(--rojo);
+}

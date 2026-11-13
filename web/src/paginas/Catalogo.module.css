@@ -1,0 +1,18 @@
+/* Etiquetas de estado del catálogo */
+
+.activo,
+.retirado {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+}
+
+.activo {
+  background: #e3f2e8;
+  color: var(--verde);
+}
+
+.retirado {
+  background: #eee;
+  color: var(--texto-suave);
+}

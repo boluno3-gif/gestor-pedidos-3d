@@ -21,3 +21,6 @@ Thumbs.db
 
 # Diario de prácticas personal
 RESUMEN.txt
+
+# Archivos locales de Vite
+*.local
