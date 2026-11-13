@@ -1,0 +1,41 @@
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.cabecera p {
+  margin: 0;
+}
+
+.horas {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.horas input {
+  width: 4rem;
+}
+
+/* Al pulsar una fila se abre el pedido */
+.fila {
+  cursor: pointer;
+}
+
+.fila:hover td {
+  background: var(--terracota-claro);
+}
+
+.piezas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.noLlega {
+  color: var(--rojo);
+}

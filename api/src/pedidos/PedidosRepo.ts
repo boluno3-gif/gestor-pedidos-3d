@@ -39,6 +39,23 @@ export interface VentaProducto {
   coste_cent: number;
 }
 
+// Una pieza de la cola de impresión
+export interface PiezaCola {
+  producto_nombre: string;
+  material_nombre: string;
+  color: string;
+  cantidad: number;
+  minutos: number; // de impresión, de todas las unidades
+}
+
+// La misma pieza con los datos de su pedido, tal como sale de la consulta
+export interface PiezaPorImprimir extends PiezaCola {
+  pedido_id: number;
+  cliente_nombre: string;
+  estado: Estado;
+  fecha_entrega: string | null;
+}
+
 // Para crear, cambiar y borrar se reutiliza el repositorio genérico
 const pedidos = new Repositorio<{ id: number }>("pedidos");
 const lineas = new Repositorio("lineas_pedido");
@@ -95,6 +112,22 @@ export const PedidosRepo = {
       GROUP BY pr.id
       ORDER BY unidades DESC, importe_cent DESC`;
     return db.prepare(sql).all(mes) as unknown as VentaProducto[];
+  },
+
+  // Piezas de los pedidos pendientes e imprimiendo, por fecha de entrega (sin fecha, al final)
+  piezasPorImprimir(): PiezaPorImprimir[] {
+    const sql = `
+      SELECT l.pedido_id, c.nombre AS cliente_nombre, p.estado, p.fecha_entrega,
+             pr.nombre AS producto_nombre, m.nombre AS material_nombre, l.color, l.cantidad,
+             l.cantidad * pr.minutos AS minutos
+      FROM lineas_pedido l
+      JOIN pedidos p ON p.id = l.pedido_id
+      JOIN clientes c ON c.id = p.cliente_id
+      JOIN productos pr ON pr.id = l.producto_id
+      JOIN materiales m ON m.id = l.material_id
+      WHERE p.estado IN ('pendiente', 'imprimiendo')
+      ORDER BY p.fecha_entrega IS NULL, p.fecha_entrega, p.fecha, p.id, l.id`;
+    return db.prepare(sql).all() as unknown as PiezaPorImprimir[];
   },
 
   crear: (datos: object): number => pedidos.crear(datos).id,

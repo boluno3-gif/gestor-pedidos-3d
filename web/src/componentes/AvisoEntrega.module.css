@@ -1,0 +1,10 @@
+.aviso {
+  margin-left: 0.5rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.pronto { background: #fff1d6; color: #8a5a00; }
+.tarde { background: #fde3e1; color: var(--rojo); font-weight: 600; }

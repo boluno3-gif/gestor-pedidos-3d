@@ -17,6 +17,10 @@ export function hoy(): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
+// Días que faltan hasta una fecha (negativo si ya ha pasado): mañana -> 1
+export const diasHasta = (fecha: string) =>
+  Math.round((new Date(`${fecha}T00:00`).getTime() - new Date(`${hoy()}T00:00`).getTime()) / 86_400_000);
+
 // Meses ("2026-11"): sumar o restar meses, y mostrarlos como "noviembre de 2026"
 export function sumarMeses(mes: string, cuantos: number): string {
   const [anio, numero] = mes.split("-").map(Number);

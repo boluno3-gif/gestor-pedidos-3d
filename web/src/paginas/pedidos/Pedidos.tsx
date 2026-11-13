@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
+import AvisoEntrega from "../../componentes/AvisoEntrega";
 import ConDatos from "../../componentes/ConDatos";
 import EstadoPedido from "../../componentes/EstadoPedido";
 import { euros, fecha } from "../../formato";
@@ -70,7 +71,7 @@ export default function Pedidos() {
                       <td>{p.id}</td>
                       <td>{fecha(p.fecha)}</td>
                       <td>{p.cliente_nombre}</td>
-                      <td>{fecha(p.fecha_entrega)}</td>
+                      <td>{fecha(p.fecha_entrega)} <AvisoEntrega fechaEntrega={p.fecha_entrega} estado={p.estado} /></td>
                       <td><EstadoPedido estado={p.estado} /></td>
                       <td className="numero">{euros(p.total_cent)}</td>
                       <td className={estilos.accion}>

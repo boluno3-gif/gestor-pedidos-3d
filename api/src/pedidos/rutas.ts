@@ -2,8 +2,9 @@ import { Router } from "express";
 import { PedidosFacade as fachada } from "./PedidosFacade.js";
 
 export const rutasPedidos = Router()
-  // /precio y /resumen van antes que /:id; si no, Express los tomaría como un id
+  // /precio, /resumen y /cola van antes que /:id; si no, Express los tomaría como un id
   .get("/precio", (req, res) => { res.json(fachada.calcularPrecio(req.query)); })
+  .get("/cola", (_req, res) => { res.json(fachada.cola()); })
   .get("/resumen", (req, res) => { res.json(fachada.resumen(req.query)); })
   .get("/", (req, res) => { res.json(fachada.listar(req.query)); })
   .get("/:id", (req, res) => { res.json(fachada.obtener(req.params.id)); })

@@ -90,6 +90,22 @@ export interface Resumen {
   productos: { producto_nombre: string; unidades: number; importe_cent: number; coste_cent: number }[];
 }
 
+// Cola de impresión (GET /pedidos/cola)
+export interface ColaImpresion {
+  horas_impresion_dia: number;
+  minutos: number; // total por imprimir
+  pedidos: {
+    pedido_id: number;
+    cliente_nombre: string;
+    estado: Estado;
+    fecha_entrega: string | null;
+    minutos: number;
+    piezas: { producto_nombre: string; material_nombre: string; color: string; cantidad: number; minutos: number }[];
+    fin_estimado: string; // día en que se acabaría de imprimir
+    a_tiempo: boolean;
+  }[];
+}
+
 // Pedido completo (GET /pedidos/:id)
 export interface PedidoDetalle extends Pedido {
   lineas: Linea[];

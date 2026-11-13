@@ -1,7 +1,7 @@
 import { AjustesFacade } from "../ajustes/AjustesFacade.js";
 import { ClientesFacade, ORIGENES } from "../clientes/ClientesFacade.js";
 import { ErrorApi } from "../comun/errores.js";
-import { hoy } from "../comun/fechas.js";
+import { hoy, sumarDias } from "../comun/fechas.js";
 import { esquemaId, validar } from "../comun/validacion.js";
 import { transaccion } from "../db/conexion.js";
 import { MaterialesFacade } from "../materiales/MaterialesFacade.js";
@@ -18,7 +18,7 @@ import {
   type TipoDescuento,
 } from "./esquemas.js";
 import { calcularDescuento, calcularPrecio, calcularTotales, type Desglose } from "./precio.js";
-import { PedidosRepo as repo, type Pedido } from "./PedidosRepo.js";
+import { PedidosRepo as repo, type Pedido, type PiezaCola, type PiezaPorImprimir } from "./PedidosRepo.js";
 
 // La fachada de pedidos coordina a las demás: clientes, productos, materiales y ajustes.
 // Las rutas solo llaman a estas funciones.
@@ -67,6 +67,27 @@ export const PedidosFacade = {
         };
       }),
       productos: ventas.slice(0, 5), // los 5 más vendidos
+    };
+  },
+
+  // Cola de impresión: los pedidos pendientes e imprimiendo con sus piezas, por fecha de entrega.
+  // Estima qué día se acaba cada uno si se imprime en este orden, con las horas al día de los ajustes
+  // (es una estimación: no sabe qué piezas de un pedido "imprimiendo" ya están hechas).
+  cola() {
+    const { horas_impresion_dia } = AjustesFacade.obtener();
+    const pedidos = agruparPorPedido(repo.piezasPorImprimir());
+    let acumulado = 0; // minutos de impresión hasta acabar este pedido
+
+    return {
+      horas_impresion_dia,
+      minutos: suma(pedidos, (p) => p.minutos),
+      pedidos: pedidos.map((pedido) => {
+        acumulado += pedido.minutos;
+        // Día 0 = hoy: lo que cabe en las horas de hoy se acaba hoy
+        const fin_estimado = sumarDias(hoy(), Math.ceil(acumulado / (horas_impresion_dia * 60)) - 1);
+        const a_tiempo = !pedido.fecha_entrega || fin_estimado <= pedido.fecha_entrega;
+        return { ...pedido, fin_estimado, a_tiempo };
+      }),
     };
   },
 
@@ -183,6 +204,21 @@ function prepararLineas(lineas: LineaNueva[]) {
       coste_unidad_cent: desglose.coste_cent,
     };
   });
+}
+
+// Un pedido de la cola: sus datos, sus piezas y el total de minutos
+type PedidoEnCola = Omit<PiezaPorImprimir, keyof PiezaCola> & { minutos: number; piezas: PiezaCola[] };
+
+// Junta las piezas de cada pedido (ya llegan ordenadas) y suma sus minutos
+function agruparPorPedido(filas: PiezaPorImprimir[]): PedidoEnCola[] {
+  const pedidos = new Map<number, PedidoEnCola>();
+  for (const { pedido_id, cliente_nombre, estado, fecha_entrega, ...pieza } of filas) {
+    const pedido = pedidos.get(pedido_id) ?? { pedido_id, cliente_nombre, estado, fecha_entrega, minutos: 0, piezas: [] };
+    pedido.minutos += pieza.minutos;
+    pedido.piezas.push(pieza);
+    pedidos.set(pedido_id, pedido);
+  }
+  return [...pedidos.values()]; // un Map recuerda el orden en que se añadió cada pedido
 }
 
 // Suma de cantidad × precio de unas líneas

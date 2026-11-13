@@ -1,6 +1,7 @@
 import { Navigate, NavLink, Route, Routes } from "react-router";
 import estilos from "./App.module.css";
 import Catalogo from "./paginas/catalogo/Catalogo";
+import Cola from "./paginas/cola/Cola";
 import Panel from "./paginas/panel/Panel";
 import FormPedido from "./paginas/pedidos/FormPedido";
 import Pedidos from "./paginas/pedidos/Pedidos";
@@ -9,6 +10,7 @@ import Pedidos from "./paginas/pedidos/Pedidos";
 const MENU = [
   { ruta: "/pedidos", texto: "Pedidos" },
   { ruta: "/pedidos/nuevo", texto: "Nuevo pedido" },
+  { ruta: "/cola", texto: "Cola de impresión" },
   { ruta: "/catalogo", texto: "Catálogo" },
   { ruta: "/panel", texto: "Resumen del mes" },
 ];
@@ -38,6 +40,7 @@ export default function App() {
           <Route path="/pedidos" element={<Pedidos />} />
           <Route path="/pedidos/nuevo" element={<FormPedido />} />
           <Route path="/pedidos/:id/editar" element={<FormPedido />} />
+          <Route path="/cola" element={<Cola />} />
           <Route path="/catalogo" element={<Catalogo />} />
           <Route path="/panel" element={<Panel />} />
           <Route path="*" element={<NoEncontrada />} />
