@@ -60,3 +60,13 @@
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 1.5rem;
 }
+
+/* Caja real: tabla estrecha con el total resaltado */
+.caja {
+  max-width: 28rem;
+}
+
+.totalCaja td {
+  font-weight: 700;
+  border-top: 2px solid var(--borde);
+}

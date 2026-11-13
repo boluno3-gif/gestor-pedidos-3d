@@ -2,13 +2,14 @@ import { useState } from "react";
 import ConDatos from "../../componentes/ConDatos";
 import EstadoPedido from "../../componentes/EstadoPedido";
 import { euros, hoy, nombreMes, sumarMeses } from "../../formato";
-import { ESTADOS, TEXTO_ORIGEN, type Resumen } from "../../tipos";
+import { ESTADOS, TEXTO_CATEGORIA, TEXTO_ORIGEN, type Caja, type Resumen } from "../../tipos";
 import { useDatos } from "../../useDatos";
 import estilos from "./Panel.module.css";
 
 export default function Panel() {
   const [mes, setMes] = useState(hoy().slice(0, 7)); // "2026-11": el mes actual
   const resumen = useDatos<Resumen>(`/pedidos/resumen?mes=${mes}`);
+  const caja = useDatos<Caja>(`/caja?mes=${mes}`);
 
   return (
     <>
@@ -71,6 +72,28 @@ export default function Panel() {
                 </table>
               </section>
             </div>
+
+            <h2>Caja real</h2>
+            <ConDatos estado={caja}>
+              {(c) => (
+                <table className={estilos.caja}>
+                  <tbody>
+                    <tr><td>Cobrado en pedidos</td><td className="numero">{euros(c.ingresos_cent)}</td></tr>
+                    {c.gastos.map((g) => (
+                      <tr key={g.categoria}>
+                        <td>{TEXTO_CATEGORIA[g.categoria]}</td>
+                        <td className="numero">−{euros(g.importe_cent)}</td>
+                      </tr>
+                    ))}
+                    <tr className={estilos.totalCaja}><td>Caja del mes</td><td className="numero">{euros(c.caja_cent)}</td></tr>
+                  </tbody>
+                </table>
+              )}
+            </ConDatos>
+            <p className="aviso">
+              Lo que has cobrado menos lo que has pagado de verdad este mes (sin la inversión, que va en Gastos).
+              El beneficio de arriba es una estimación con los costes calculados de cada pieza.
+            </p>
 
             <h2>Productos más vendidos</h2>
             {r.productos.length === 0 ? (

@@ -44,6 +44,9 @@ export const StockFacade = {
 
   movimientos: () => repo.movimientos(),
 
+  // Para la caja real: lo pagado en bobinas en un mes (o en total)
+  gastoEnBobinas: (mes?: string) => repo.gastoEnBobinas(mes),
+
   crearMovimiento(datos: unknown) {
     const movimiento = validar(esquemaMovimiento, datos);
     MaterialesFacade.obtenerPorId(movimiento.material_id); // 404 si no existe

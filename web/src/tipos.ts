@@ -134,6 +134,43 @@ export interface Movimiento {
   nota: string | null;
 }
 
+// Categorías de gastos que se apuntan a mano
+export const CATEGORIAS = ["embalaje", "luz", "comisiones", "recambios", "otros", "inversion"] as const;
+// Texto de cada categoría (filamento y envíos no se apuntan: salen solos en la caja)
+export const TEXTO_CATEGORIA: Record<string, string> = {
+  filamento: "Filamento (bobinas)",
+  envios: "Envíos pagados",
+  embalaje: "Embalaje",
+  luz: "Luz",
+  comisiones: "Comisiones",
+  recambios: "Recambios y herramientas",
+  otros: "Otros",
+  inversion: "Inversión",
+};
+
+export interface Gasto {
+  id: number;
+  fecha: string;
+  categoria: (typeof CATEGORIAS)[number];
+  concepto: string;
+  importe_cent: number;
+}
+
+// Caja real de un mes (GET /caja?mes=2026-11): lo cobrado menos lo pagado de verdad
+export interface Caja {
+  mes: string;
+  ingresos_cent: number;
+  gastos: { categoria: string; importe_cent: number }[];
+  gastos_cent: number;
+  caja_cent: number;
+}
+
+// GET /caja/inversion
+export interface Inversion {
+  inversion_cent: number;
+  recuperado_cent: number; // caja real acumulada desde el principio
+}
+
 // Pedido completo (GET /pedidos/:id)
 export interface PedidoDetalle extends Pedido {
   lineas: Linea[];

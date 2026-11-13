@@ -2,6 +2,7 @@ import { AjustesFacade } from "../ajustes/AjustesFacade.js";
 import { ClientesFacade, ORIGENES } from "../clientes/ClientesFacade.js";
 import { ErrorApi } from "../comun/errores.js";
 import { hoy, sumarDias } from "../comun/fechas.js";
+import { suma } from "../comun/suma.js";
 import { esquemaId, validar } from "../comun/validacion.js";
 import { transaccion } from "../db/conexion.js";
 import { MaterialesFacade } from "../materiales/MaterialesFacade.js";
@@ -240,9 +241,4 @@ function comprobarFechas(fecha: string, fechaEntrega: string | null): void {
   if (fechaEntrega && fechaEntrega < fecha) {
     throw new ErrorApi(400, "fecha_entrega no puede ser anterior a la fecha del pedido");
   }
-}
-
-// Suma un valor de cada elemento de una lista
-function suma<T>(lista: T[], valor: (elemento: T) => number): number {
-  return lista.reduce((total, elemento) => total + valor(elemento), 0);
 }

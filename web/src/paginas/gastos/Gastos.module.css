@@ -1,0 +1,48 @@
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.cabecera h1 {
+  margin: 0;
+}
+
+/* Tarjeta con la barra de recuperación de la inversión */
+.recuperacion {
+  padding: 1rem 1.25rem;
+  background: var(--blanco);
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+}
+
+.textos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+
+.textos span {
+  color: var(--texto-suave);
+}
+
+.barra {
+  height: 0.9rem;
+  background: var(--terracota-claro);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.relleno {
+  height: 100%;
+  background: var(--terracota);
+}
+
+.recuperacion p {
+  margin: 0.6rem 0 0;
+}

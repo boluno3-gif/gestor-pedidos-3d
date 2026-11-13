@@ -5,6 +5,8 @@ import { gestorErrores, rutaNoEncontrada } from "./comun/errores.js";
 import { rutasCrud } from "./comun/rutasCrud.js";
 import { rutasAjustes } from "./ajustes/rutas.js";
 import { ClientesFacade } from "./clientes/ClientesFacade.js";
+import { GastosFacade } from "./gastos/GastosFacade.js";
+import { rutasCaja } from "./gastos/rutas.js";
 import { MaterialesFacade } from "./materiales/MaterialesFacade.js";
 import { rutasPedidos } from "./pedidos/rutas.js";
 import { ProductosFacade } from "./productos/ProductosFacade.js";
@@ -28,6 +30,8 @@ app.use("/clientes", rutasCrud(ClientesFacade));
 app.use("/ajustes", rutasAjustes);
 app.use("/pedidos", rutasPedidos);
 app.use("/stock", rutasStock);
+app.use("/gastos", rutasCrud(GastosFacade));
+app.use("/caja", rutasCaja);
 
 // Siempre al final: rutas que no existen y errores
 app.use(rutaNoEncontrada);

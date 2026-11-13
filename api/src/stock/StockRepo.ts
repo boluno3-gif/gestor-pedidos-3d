@@ -63,6 +63,14 @@ export const StockRepo = {
     return db.prepare(sql).all() as unknown as Movimiento[];
   },
 
+  // Lo pagado en bobinas (sin mes, de todos los meses)
+  gastoEnBobinas(mes?: string): number {
+    const sql = `
+      SELECT COALESCE(SUM(precio_cent), 0) AS total FROM movimientos_filamento
+      WHERE tipo = 'compra' AND (:mes IS NULL OR substr(fecha, 1, 7) = :mes)`;
+    return (db.prepare(sql).get({ mes: mes ?? null }) as { total: number }).total;
+  },
+
   crearMovimiento: (datos: object): number => movimientos.crear(datos).id,
   borrarMovimiento: (id: number): boolean => movimientos.borrar(id),
 };
