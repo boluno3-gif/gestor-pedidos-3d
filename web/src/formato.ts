@@ -26,6 +26,10 @@ export function sumarMeses(mes: string, cuantos: number): string {
 const formatoMes = new Intl.DateTimeFormat("es-ES", { month: "long", year: "numeric" });
 export const nombreMes = (mes: string) => formatoMes.format(new Date(`${mes}-01T00:00`));
 
+// Texto del descuento en los totales: "Descuento (10 %)", o solo "Descuento" si es en euros
+export const textoDescuento = (tipo: string, valor: number | string) =>
+  tipo === "porcentaje" ? `Descuento (${valor} %)` : "Descuento";
+
 // "2026-11-30" -> "30/11/2026" (y nada si no hay fecha)
 export const fecha = (texto: string | null) => (texto ? texto.split("-").reverse().join("/") : "—");
 

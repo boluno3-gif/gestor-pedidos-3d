@@ -42,6 +42,9 @@ export interface Desglose {
 export const ESTADOS = ["pendiente", "imprimiendo", "acabado", "enviado", "entregado"] as const;
 export type Estado = (typeof ESTADOS)[number];
 
+// El descuento puede ser un % de las piezas o una cantidad fija en euros
+export type TipoDescuento = "porcentaje" | "euros";
+
 // Pedido tal como sale en la lista (GET /pedidos)
 export interface Pedido {
   id: number;
@@ -51,7 +54,8 @@ export interface Pedido {
   fecha_entrega: string | null;
   estado: Estado;
   envio_cent: number;
-  descuento_pct: number;
+  descuento_tipo: TipoDescuento;
+  descuento_valor: number; // % o céntimos, según el tipo
   notas: string | null;
   subtotal_cent: number;
   descuento_cent: number;

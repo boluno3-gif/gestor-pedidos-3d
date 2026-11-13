@@ -15,8 +15,9 @@ import {
   esquemaPrecio,
   esquemaResumen,
   type LineaNueva,
+  type TipoDescuento,
 } from "./esquemas.js";
-import { calcularPrecio, calcularTotales, type Desglose } from "./precio.js";
+import { calcularDescuento, calcularPrecio, calcularTotales, type Desglose } from "./precio.js";
 import { PedidosRepo as repo, type Pedido } from "./PedidosRepo.js";
 
 // La fachada de pedidos coordina a las demás: clientes, productos, materiales y ajustes.
@@ -69,6 +70,7 @@ export const PedidosFacade = {
     ClientesFacade.obtenerPorId(pedido.cliente_id); // 404 si no existe
     comprobarFechas(fecha, pedido.fecha_entrega ?? null);
     const nuevas = prepararLineas(lineas);
+    comprobarDescuento(pedido.descuento_tipo ?? "porcentaje", pedido.descuento_valor ?? 0, subtotal(nuevas));
 
     const id = transaccion(() => {
       const id = repo.crear({ ...pedido, fecha });
@@ -94,6 +96,11 @@ export const PedidosFacade = {
       throw new ErrorApi(409, "Las líneas solo se pueden cambiar mientras el pedido está pendiente");
     }
     const nuevas = lineas && prepararLineas(lineas);
+    comprobarDescuento(
+      cambios.descuento_tipo ?? actual.descuento_tipo,
+      cambios.descuento_valor ?? actual.descuento_valor,
+      nuevas ? subtotal(nuevas) : actual.subtotal_cent,
+    );
 
     transaccion(() => {
       if (Object.keys(cambios).length) repo.actualizar(idValido, cambios);
@@ -141,7 +148,8 @@ function buscar(id: number): Pedido {
 
 // Añade al pedido su descuento y su total
 function conTotales(pedido: Pedido) {
-  return { ...pedido, ...calcularTotales(pedido.subtotal_cent, pedido.descuento_pct, pedido.envio_cent) };
+  const { subtotal_cent, descuento_tipo, descuento_valor, envio_cent } = pedido;
+  return { ...pedido, ...calcularTotales(subtotal_cent, descuento_tipo, descuento_valor, envio_cent) };
 }
 
 // Pedido completo: datos, totales y líneas
@@ -162,6 +170,20 @@ function prepararLineas(lineas: LineaNueva[]) {
       precio_unidad_cent: linea.precio_unidad_cent ?? calcularPrecio(producto, material, ajustes).precio_unidad_cent,
     };
   });
+}
+
+// Suma de cantidad × precio de unas líneas
+const subtotal = (lineas: { cantidad: number; precio_unidad_cent: number }[]) =>
+  suma(lineas, (l) => l.cantidad * l.precio_unidad_cent);
+
+// Un % no puede pasar de 100, y un descuento en euros no puede ser mayor que el precio de las piezas
+function comprobarDescuento(tipo: TipoDescuento, valor: number, subtotal_cent: number): void {
+  if (tipo === "porcentaje" && valor > 100) {
+    throw new ErrorApi(400, "descuento_valor: un descuento en % debe ser 100 o menos");
+  }
+  if (calcularDescuento(subtotal_cent, tipo, valor) > subtotal_cent) {
+    throw new ErrorApi(400, "descuento_valor: el descuento no puede ser mayor que el precio de las piezas");
+  }
 }
 
 // Las fechas AAAA-MM-DD se pueden comparar como texto

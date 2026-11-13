@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { guardar, pedir } from "../../api";
-import Formulario, { Campo } from "../../componentes/Formulario";
+import Formulario, { Campo, Fila } from "../../componentes/Formulario";
 import Modal from "../../componentes/Modal";
-import { aCentimos, aEuros, euros, hoy } from "../../formato";
+import { aCentimos, aEuros, euros, hoy, textoDescuento } from "../../formato";
 import type { Cliente, Desglose, Material, PedidoDetalle, Producto } from "../../tipos";
 import { useCampos } from "../../useCampos";
 import { useDatos } from "../../useDatos";
@@ -88,7 +88,9 @@ function Contenido({ pedido, clientes, recargarClientes, productos, materiales }
     fecha: pedido?.fecha ?? hoy(),
     fecha_entrega: pedido?.fecha_entrega ?? "",
     envio: pedido ? aEuros(pedido.envio_cent) : "0",
-    descuento: pedido ? String(pedido.descuento_pct) : "0",
+    descuento_tipo: pedido?.descuento_tipo ?? "porcentaje",
+    // Se escribe en % o en euros, según el tipo (en la API, los euros van en céntimos)
+    descuento: !pedido ? "0" : pedido.descuento_tipo === "euros" ? aEuros(pedido.descuento_valor) : String(pedido.descuento_valor),
     notas: pedido?.notas ?? "",
   });
   const [lineas, setLineas] = useState<LineaForm[]>(() =>
@@ -136,7 +138,9 @@ function Contenido({ pedido, clientes, recargarClientes, productos, materiales }
 
   // Totales en vivo (la misma fórmula que la API; al guardar, manda la de la API)
   const subtotal = lineas.reduce((suma, l) => suma + Number(l.cantidad) * precioUnidad(l), 0);
-  const descuento = Math.round((subtotal * Number(valores.descuento)) / 100);
+  const enEuros = valores.descuento_tipo === "euros";
+  const descuentoValor = enEuros ? aCentimos(valores.descuento) : Number(valores.descuento); // como lo guarda la API
+  const descuento = enEuros ? descuentoValor : Math.round((subtotal * descuentoValor) / 100);
   const envio = aCentimos(valores.envio);
   const total = subtotal - descuento + envio;
 
@@ -146,7 +150,8 @@ function Contenido({ pedido, clientes, recargarClientes, productos, materiales }
       fecha: valores.fecha,
       fecha_entrega: valores.fecha_entrega || null,
       envio_cent: envio,
-      descuento_pct: Number(valores.descuento),
+      descuento_tipo: valores.descuento_tipo,
+      descuento_valor: descuentoValor,
       notas: valores.notas.trim() || null,
       // Las piezas solo se envían si se pueden cambiar (la API las rechaza si no está pendiente)
       ...(piezasEditables && {
@@ -264,14 +269,22 @@ function Contenido({ pedido, clientes, recargarClientes, productos, materiales }
             <Campo etiqueta="Fecha del pedido"><input type="date" required {...campo("fecha")} /></Campo>
             <Campo etiqueta="Fecha de entrega (opcional)"><input type="date" min={valores.fecha} {...campo("fecha_entrega")} /></Campo>
             <Campo etiqueta="Envío (€)"><input type="number" min="0" step="0.01" {...campo("envio")} /></Campo>
-            <Campo etiqueta="Descuento (%)"><input type="number" min="0" max="100" {...campo("descuento")} /></Campo>
+            <Campo etiqueta="Descuento">
+              <Fila>
+                <input type="number" min="0" {...(enEuros ? { step: "0.01" } : { max: "100" })} {...campo("descuento")} />
+                <select {...campo("descuento_tipo")}>
+                  <option value="porcentaje">%</option>
+                  <option value="euros">€</option>
+                </select>
+              </Fila>
+            </Campo>
           </div>
           <Campo etiqueta="Notas (opcional)"><textarea rows={2} {...campo("notas")} /></Campo>
         </section>
 
         <dl className={estilos.totales}>
           <dt>Subtotal</dt><dd>{euros(subtotal)}</dd>
-          {descuento > 0 && (<><dt>Descuento ({valores.descuento} %)</dt><dd>−{euros(descuento)}</dd></>)}
+          {descuento > 0 && (<><dt>{textoDescuento(valores.descuento_tipo, valores.descuento)}</dt><dd>−{euros(descuento)}</dd></>)}
           <dt>Envío</dt><dd>{euros(envio)}</dd>
           <dt className={estilos.total}>Total</dt><dd className={estilos.total}>{euros(total)}</dd>
         </dl>

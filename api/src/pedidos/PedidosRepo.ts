@@ -1,7 +1,7 @@
 import { db } from "../db/conexion.js";
 import { Repositorio } from "../comun/Repositorio.js";
 import type { Origen } from "../clientes/ClientesFacade.js";
-import type { Estado, FiltroPedidos } from "./esquemas.js";
+import type { Estado, FiltroPedidos, TipoDescuento } from "./esquemas.js";
 
 export interface Pedido {
   id: number;
@@ -12,7 +12,8 @@ export interface Pedido {
   fecha_entrega: string | null;
   estado: Estado;
   envio_cent: number;
-  descuento_pct: number;
+  descuento_tipo: TipoDescuento;
+  descuento_valor: number; // % o céntimos, según el tipo
   notas: string | null;
   subtotal_cent: number; // suma de cantidad × precio de sus líneas
 }

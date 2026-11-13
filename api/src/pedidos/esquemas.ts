@@ -5,6 +5,10 @@ import { campo, esquemaCambios, esquemaId } from "../comun/validacion.js";
 export const ESTADOS = ["pendiente", "imprimiendo", "acabado", "enviado", "entregado"] as const;
 export type Estado = (typeof ESTADOS)[number];
 
+// El descuento puede ser un % de las piezas o una cantidad fija en euros
+export const TIPOS_DESCUENTO = ["porcentaje", "euros"] as const;
+export type TipoDescuento = (typeof TIPOS_DESCUENTO)[number];
+
 const estado = z.enum(ESTADOS, `debe ser uno de: ${ESTADOS.join(", ")}`);
 
 const linea = z.strictObject({
@@ -22,7 +26,8 @@ export const esquemaPedido = z.strictObject({
   fecha: campo.fecha().optional(), // si no se indica, hoy
   fecha_entrega: campo.fecha().nullable().optional(),
   envio_cent: campo.entero(0).optional(),
-  descuento_pct: campo.entero(0).max(100, "debe ser 100 o menos").optional(),
+  descuento_tipo: z.enum(TIPOS_DESCUENTO, `debe ser uno de: ${TIPOS_DESCUENTO.join(", ")}`).optional(),
+  descuento_valor: campo.entero(0).optional(), // % o céntimos, según el tipo
   notas: campo.texto().nullable().optional(),
   lineas: z.array(linea, "debe ser una lista de líneas").min(1, "el pedido debe tener al menos una línea"),
 });

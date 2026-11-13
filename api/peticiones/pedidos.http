@@ -15,7 +15,8 @@ Content-Type: application/json
   "cliente_id": 1,
   "fecha_entrega": "2026-11-30",
   "envio_cent": 395,
-  "descuento_pct": 10,
+  "descuento_tipo": "porcentaje",
+  "descuento_valor": 10,
   "notas": "Regalo de cumpleaños",
   "lineas": [
     { "producto_id": 1, "material_id": 1, "color": "rojo", "cantidad": 2 },
@@ -45,6 +46,15 @@ Content-Type: application/json
 {
   "notas": "Envolver para regalo",
   "envio_cent": 0
+}
+
+### Cambiar el descuento a 2 € fijos (en céntimos)
+PATCH {{api}}/pedidos/1
+Content-Type: application/json
+
+{
+  "descuento_tipo": "euros",
+  "descuento_valor": 200
 }
 
 ### Cambiar las líneas (solo si está pendiente; sustituye todas)

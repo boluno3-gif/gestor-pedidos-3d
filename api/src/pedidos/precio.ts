@@ -1,4 +1,5 @@
 import type { Ajustes } from "../ajustes/AjustesFacade.js";
+import type { TipoDescuento } from "./esquemas.js";
 
 interface Producto {
   gramos: number;
@@ -42,8 +43,12 @@ export function calcularPrecio(producto: Producto, material: Material, ajustes: 
   };
 }
 
+// Descuento en céntimos: un % de las piezas o una cantidad fija
+export const calcularDescuento = (subtotal_cent: number, tipo: TipoDescuento, valor: number) =>
+  tipo === "porcentaje" ? Math.round((subtotal_cent * valor) / 100) : valor;
+
 // Total de un pedido. El descuento se aplica solo a las piezas, no al envío.
-export function calcularTotales(subtotal_cent: number, descuento_pct: number, envio_cent: number) {
-  const descuento_cent = Math.round((subtotal_cent * descuento_pct) / 100);
+export function calcularTotales(subtotal_cent: number, tipo: TipoDescuento, valor: number, envio_cent: number) {
+  const descuento_cent = calcularDescuento(subtotal_cent, tipo, valor);
   return { subtotal_cent, descuento_cent, total_cent: subtotal_cent - descuento_cent + envio_cent };
 }

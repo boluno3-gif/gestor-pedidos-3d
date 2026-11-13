@@ -3,7 +3,7 @@ import { pedir } from "../../api";
 import ConDatos from "../../componentes/ConDatos";
 import EstadoPedido from "../../componentes/EstadoPedido";
 import Modal from "../../componentes/Modal";
-import { euros, fecha } from "../../formato";
+import { euros, fecha, textoDescuento } from "../../formato";
 import { ESTADOS, type PedidoDetalle } from "../../tipos";
 import { useAccion } from "../../useAccion";
 import { useDatos } from "../../useDatos";
@@ -72,7 +72,7 @@ export default function DetallePedido({ id, alCambiar, alCerrar }: Props) {
 
             <dl className={estilos.totales}>
               <dt>Subtotal</dt><dd>{euros(p.subtotal_cent)}</dd>
-              {p.descuento_pct > 0 && (<><dt>Descuento ({p.descuento_pct} %)</dt><dd>−{euros(p.descuento_cent)}</dd></>)}
+              {p.descuento_cent > 0 && (<><dt>{textoDescuento(p.descuento_tipo, p.descuento_valor)}</dt><dd>−{euros(p.descuento_cent)}</dd></>)}
               <dt>Envío</dt><dd>{euros(p.envio_cent)}</dd>
               <dt className={estilos.total}>Total</dt><dd className={estilos.total}>{euros(p.total_cent)}</dd>
             </dl>
