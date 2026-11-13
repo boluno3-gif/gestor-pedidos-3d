@@ -74,7 +74,7 @@ export class FachadaCrud<E extends z.ZodObject> {
       if (esErrorSqlite(error, SQLITE_FOREIGN_KEY)) {
         // Solo se sugiere desactivar si la tabla tiene la columna "activo"
         const consejo = "activo" in this.config.esquema.shape ? '. Desactívalo con "activo": 0' : "";
-        throw new ErrorApi(409, `No se puede borrar: el ${nombre} aparece en algún pedido${consejo}`);
+        throw new ErrorApi(409, `No se puede borrar: el ${nombre} aparece en algún pedido o anuncio de Etsy${consejo}`);
       }
       throw error;
     }
