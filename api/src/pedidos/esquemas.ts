@@ -31,14 +31,22 @@ export const esquemaCambiosPedido = esquemaCambios(esquemaPedido);
 
 export const esquemaEstado = z.strictObject({ estado });
 
+// Un mes, como "2026-11"
+const mes = z.string("es obligatorio").regex(/^\d{4}-(0[1-9]|1[0-2])$/, "debe ser un mes AAAA-MM");
+
 // Filtros de GET /pedidos?estado=pendiente&cliente_id=1&mes=2026-11
 export const esquemaFiltroPedidos = z.strictObject({
   estado: estado.optional(),
   cliente_id: esquemaId.optional(),
-  mes: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, "debe ser un mes AAAA-MM").optional(),
+  mes: mes.optional(),
 });
 
 export type FiltroPedidos = z.output<typeof esquemaFiltroPedidos>;
+
+// GET /pedidos/resumen?mes=2026-11
+export const esquemaResumen = z.strictObject({
+  mes, // aquí es obligatorio
+});
 
 // GET /pedidos/precio?producto_id=1&material_id=1
 export const esquemaPrecio = z.strictObject({

@@ -1,0 +1,62 @@
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.cabecera h1 {
+  margin: 0;
+}
+
+.cabecera h1::first-letter {
+  text-transform: uppercase;
+}
+
+.meses {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.meses input {
+  padding: 0.4rem;
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+  font: inherit;
+}
+
+/* Cuatro tarjetas con las cifras principales */
+.cifras {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+}
+
+.cifra {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 1rem 1.25rem;
+  background: var(--blanco);
+  border: 1px solid var(--borde);
+  border-top: 4px solid var(--terracota);
+  border-radius: 8px;
+}
+
+.cifra span {
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+.cifra strong {
+  font-size: 1.7rem;
+}
+
+/* Estado y origen, uno al lado del otro (uno debajo del otro en pantallas estrechas) */
+.columnas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+}

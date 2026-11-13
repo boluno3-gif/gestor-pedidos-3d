@@ -17,6 +17,7 @@ export interface Producto {
 }
 
 export const ORIGENES = ["etsy", "instagram", "persona"] as const;
+export const TEXTO_ORIGEN = { etsy: "Etsy", instagram: "Instagram", persona: "En persona" };
 
 export interface Cliente {
   id: number;
@@ -67,6 +68,18 @@ export interface Linea {
   cantidad: number;
   precio_unidad_cent: number;
   importe_cent: number;
+}
+
+// Resumen de un mes (GET /pedidos/resumen?mes=2026-11)
+export interface Resumen {
+  mes: string;
+  pedidos: number;
+  ingresos_cent: number;
+  ticket_medio_cent: number;
+  piezas: number;
+  por_estado: Record<Estado, number>;
+  por_origen: { origen: Cliente["origen"]; pedidos: number; ingresos_cent: number }[];
+  productos: { producto_nombre: string; unidades: number; importe_cent: number }[];
 }
 
 // Pedido completo (GET /pedidos/:id)

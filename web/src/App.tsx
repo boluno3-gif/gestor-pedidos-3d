@@ -1,7 +1,8 @@
 import { Navigate, NavLink, Route, Routes } from "react-router";
 import estilos from "./App.module.css";
 import Catalogo from "./paginas/catalogo/Catalogo";
-import NuevoPedido from "./paginas/pedidos/NuevoPedido";
+import Panel from "./paginas/panel/Panel";
+import FormPedido from "./paginas/pedidos/FormPedido";
 import Pedidos from "./paginas/pedidos/Pedidos";
 
 // Menú: dirección y texto de cada pantalla
@@ -12,8 +13,8 @@ const MENU = [
   { ruta: "/panel", texto: "Resumen del mes" },
 ];
 
-// Pantallas que aún no están hechas
-const Proximamente = () => <p className="aviso">Esta pantalla está en construcción.</p>;
+// Para direcciones que no existen
+const NoEncontrada = () => <p className="aviso">Esta página no existe. Elige una opción del menú.</p>;
 
 export default function App() {
   return (
@@ -35,9 +36,10 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Navigate to="/pedidos" replace />} />
           <Route path="/pedidos" element={<Pedidos />} />
-          <Route path="/pedidos/nuevo" element={<NuevoPedido />} />
+          <Route path="/pedidos/nuevo" element={<FormPedido />} />
           <Route path="/catalogo" element={<Catalogo />} />
-          <Route path="*" element={<Proximamente />} />
+          <Route path="/panel" element={<Panel />} />
+          <Route path="*" element={<NoEncontrada />} />
         </Routes>
       </main>
     </>

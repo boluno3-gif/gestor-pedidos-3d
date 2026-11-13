@@ -8,7 +8,7 @@ import type { Cliente, Desglose, Material, Producto } from "../../tipos";
 import { useCampos } from "../../useCampos";
 import { useDatos } from "../../useDatos";
 import FormCliente from "../clientes/FormCliente";
-import estilos from "./NuevoPedido.module.css";
+import estilos from "./FormPedido.module.css";
 
 // Una pieza del pedido, tal como se escribe en el formulario
 interface LineaForm {
@@ -33,7 +33,7 @@ const lineaVacia = (): LineaForm => ({
 // Precio por unidad de una línea: el escrito a mano o, si no hay, el sugerido
 const precioUnidad = (l: LineaForm) => (l.precio !== "" ? aCentimos(l.precio) : (l.sugerido ?? 0));
 
-export default function NuevoPedido() {
+export default function FormPedido() {
   const navegar = useNavigate();
   const clientes = useDatos<Cliente[]>("/clientes");
   const productos = useDatos<Producto[]>("/productos?activo=1"); // solo lo que está en el catálogo

@@ -32,6 +32,9 @@ GET {{api}}/pedidos?estado=pendiente&mes=2026-11
 ### Filtrar por cliente
 GET {{api}}/pedidos?cliente_id=1
 
+### Resumen de un mes (para el panel)
+GET {{api}}/pedidos/resumen?mes=2026-11
+
 ### Ver un pedido completo, con sus líneas
 GET {{api}}/pedidos/1
 

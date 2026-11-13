@@ -2,7 +2,10 @@ import { z } from "zod";
 import { FachadaCrud } from "../comun/FachadaCrud.js";
 import { campo } from "../comun/validacion.js";
 
-const origen = z.enum(["etsy", "instagram", "persona"], "debe ser etsy, instagram o persona");
+export const ORIGENES = ["etsy", "instagram", "persona"] as const;
+export type Origen = (typeof ORIGENES)[number];
+
+const origen = z.enum(ORIGENES, "debe ser etsy, instagram o persona");
 
 // Campo que se puede omitir, o enviar como null para dejarlo vacío
 const opcional = <E extends z.ZodType>(esquema: E) => esquema.nullable().optional();

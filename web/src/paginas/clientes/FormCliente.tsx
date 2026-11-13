@@ -1,14 +1,12 @@
 import { guardar } from "../../api";
 import Formulario, { Campo } from "../../componentes/Formulario";
-import { ORIGENES, type Cliente } from "../../tipos";
+import { ORIGENES, TEXTO_ORIGEN, type Cliente } from "../../tipos";
 import { useCampos } from "../../useCampos";
 
 interface Props {
   cliente?: Cliente; // si viene, se edita; si no, se crea uno nuevo
   alTerminar: (guardado?: Cliente) => void; // recibe el cliente guardado, o nada si se cancela
 }
-
-const TEXTO_ORIGEN = { etsy: "Etsy", instagram: "Instagram", persona: "En persona" };
 
 export default function FormCliente({ cliente, alTerminar }: Props) {
   const { valores, campo } = useCampos({

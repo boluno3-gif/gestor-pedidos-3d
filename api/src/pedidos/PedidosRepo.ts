@@ -1,11 +1,13 @@
 import { db } from "../db/conexion.js";
 import { Repositorio } from "../comun/Repositorio.js";
+import type { Origen } from "../clientes/ClientesFacade.js";
 import type { Estado, FiltroPedidos } from "./esquemas.js";
 
 export interface Pedido {
   id: number;
   cliente_id: number;
   cliente_nombre: string;
+  cliente_origen: Origen;
   fecha: string;
   fecha_entrega: string | null;
   estado: Estado;
@@ -27,13 +29,19 @@ export interface Linea {
   importe_cent: number; // cantidad × precio por unidad
 }
 
+export interface VentaProducto {
+  producto_nombre: string;
+  unidades: number;
+  importe_cent: number; // antes de descuentos
+}
+
 // Para crear, cambiar y borrar se reutiliza el repositorio genérico
 const pedidos = new Repositorio<{ id: number }>("pedidos");
 const lineas = new Repositorio("lineas_pedido");
 
-// Pedido con el nombre del cliente y el subtotal calculado a partir de sus líneas
+// Pedido con el nombre y origen del cliente, y el subtotal calculado a partir de sus líneas
 const SELECT_PEDIDOS = `
-  SELECT p.*, c.nombre AS cliente_nombre,
+  SELECT p.*, c.nombre AS cliente_nombre, c.origen AS cliente_origen,
     (SELECT COALESCE(SUM(l.cantidad * l.precio_unidad_cent), 0)
        FROM lineas_pedido l WHERE l.pedido_id = p.id) AS subtotal_cent
   FROM pedidos p
@@ -65,6 +73,20 @@ export const PedidosRepo = {
       WHERE l.pedido_id = ?
       ORDER BY l.id`;
     return db.prepare(sql).all(pedidoId) as unknown as Linea[];
+  },
+
+  // Unidades e importe vendidos de cada producto en un mes ("2026-11"), de más a menos
+  ventasPorProducto(mes: string): VentaProducto[] {
+    const sql = `
+      SELECT pr.nombre AS producto_nombre, SUM(l.cantidad) AS unidades,
+             SUM(l.cantidad * l.precio_unidad_cent) AS importe_cent
+      FROM lineas_pedido l
+      JOIN pedidos p ON p.id = l.pedido_id
+      JOIN productos pr ON pr.id = l.producto_id
+      WHERE substr(p.fecha, 1, 7) = ?
+      GROUP BY pr.id
+      ORDER BY unidades DESC, importe_cent DESC`;
+    return db.prepare(sql).all(mes) as unknown as VentaProducto[];
   },
 
   crear: (datos: object): number => pedidos.crear(datos).id,

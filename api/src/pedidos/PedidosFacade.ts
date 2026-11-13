@@ -1,5 +1,5 @@
 import { AjustesFacade } from "../ajustes/AjustesFacade.js";
-import { ClientesFacade } from "../clientes/ClientesFacade.js";
+import { ClientesFacade, ORIGENES } from "../clientes/ClientesFacade.js";
 import { ErrorApi } from "../comun/errores.js";
 import { esquemaId, validar } from "../comun/validacion.js";
 import { transaccion } from "../db/conexion.js";
@@ -12,6 +12,7 @@ import {
   esquemaFiltroPedidos,
   esquemaPedido,
   esquemaPrecio,
+  esquemaResumen,
   type LineaNueva,
 } from "./esquemas.js";
 import { calcularPrecio, calcularTotales, type Desglose } from "./precio.js";
@@ -36,6 +37,29 @@ export const PedidosFacade = {
 
   obtener(id: unknown) {
     return detalle(validar(esquemaId, id));
+  },
+
+  // Resumen de un mes para el panel: cifras, pedidos por estado, ventas por origen y lo más vendido.
+  // Cuenta los pedidos por su fecha de pedido.
+  resumen(datos: unknown) {
+    const { mes } = validar(esquemaResumen, datos);
+    const pedidos = repo.listar({ mes }).map(conTotales);
+    const ventas = repo.ventasPorProducto(mes);
+    const ingresos_cent = suma(pedidos, (p) => p.total_cent);
+
+    return {
+      mes,
+      pedidos: pedidos.length,
+      ingresos_cent,
+      ticket_medio_cent: pedidos.length ? Math.round(ingresos_cent / pedidos.length) : 0,
+      piezas: suma(ventas, (v) => v.unidades),
+      por_estado: Object.fromEntries(ESTADOS.map((e) => [e, pedidos.filter((p) => p.estado === e).length])),
+      por_origen: ORIGENES.map((origen) => {
+        const delOrigen = pedidos.filter((p) => p.cliente_origen === origen);
+        return { origen, pedidos: delOrigen.length, ingresos_cent: suma(delOrigen, (p) => p.total_cent) };
+      }),
+      productos: ventas.slice(0, 5), // los 5 más vendidos
+    };
   },
 
   crear(datos: unknown) {
@@ -144,6 +168,11 @@ function comprobarFechas(fecha: string, fechaEntrega: string | null): void {
   if (fechaEntrega && fechaEntrega < fecha) {
     throw new ErrorApi(400, "fecha_entrega no puede ser anterior a la fecha del pedido");
   }
+}
+
+// Suma un valor de cada elemento de una lista
+function suma<T>(lista: T[], valor: (elemento: T) => number): number {
+  return lista.reduce((total, elemento) => total + valor(elemento), 0);
 }
 
 // Fecha de hoy en formato AAAA-MM-DD (hora local)

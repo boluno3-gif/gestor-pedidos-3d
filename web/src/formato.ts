@@ -17,6 +17,15 @@ export function hoy(): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
+// Meses ("2026-11"): sumar o restar meses, y mostrarlos como "noviembre de 2026"
+export function sumarMeses(mes: string, cuantos: number): string {
+  const [anio, numero] = mes.split("-").map(Number);
+  const d = new Date(anio, numero - 1 + cuantos);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+const formatoMes = new Intl.DateTimeFormat("es-ES", { month: "long", year: "numeric" });
+export const nombreMes = (mes: string) => formatoMes.format(new Date(`${mes}-01T00:00`));
+
 // "2026-11-30" -> "30/11/2026" (y nada si no hay fecha)
 export const fecha = (texto: string | null) => (texto ? texto.split("-").reverse().join("/") : "—");
 
