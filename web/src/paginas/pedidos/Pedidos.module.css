@@ -84,6 +84,13 @@
   color: var(--texto) !important;
 }
 
+/* Línea que separa lo que se cobra de lo que se gana */
+.separado {
+  border-top: 1px solid var(--borde);
+  padding-top: 0.6rem;
+  margin-top: 0.4rem;
+}
+
 .estados {
   display: flex;
   flex-wrap: wrap;

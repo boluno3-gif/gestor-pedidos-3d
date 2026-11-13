@@ -53,12 +53,18 @@ export const PedidosFacade = {
       mes,
       pedidos: pedidos.length,
       ingresos_cent,
+      beneficio_cent: suma(pedidos, (p) => p.beneficio_cent),
       ticket_medio_cent: pedidos.length ? Math.round(ingresos_cent / pedidos.length) : 0,
       piezas: suma(ventas, (v) => v.unidades),
       por_estado: Object.fromEntries(ESTADOS.map((e) => [e, pedidos.filter((p) => p.estado === e).length])),
       por_origen: ORIGENES.map((origen) => {
         const delOrigen = pedidos.filter((p) => p.cliente_origen === origen);
-        return { origen, pedidos: delOrigen.length, ingresos_cent: suma(delOrigen, (p) => p.total_cent) };
+        return {
+          origen,
+          pedidos: delOrigen.length,
+          ingresos_cent: suma(delOrigen, (p) => p.total_cent),
+          beneficio_cent: suma(delOrigen, (p) => p.beneficio_cent),
+        };
       }),
       productos: ventas.slice(0, 5), // los 5 más vendidos
     };
@@ -72,8 +78,10 @@ export const PedidosFacade = {
     const nuevas = prepararLineas(lineas);
     comprobarDescuento(pedido.descuento_tipo ?? "porcentaje", pedido.descuento_valor ?? 0, subtotal(nuevas));
 
+    const envio_coste_cent = pedido.envio_coste_cent ?? pedido.envio_cent ?? 0;
+
     const id = transaccion(() => {
-      const id = repo.crear({ ...pedido, fecha });
+      const id = repo.crear({ ...pedido, fecha, envio_coste_cent });
       repo.guardarLineas(id, nuevas);
       return id;
     });
@@ -146,10 +154,12 @@ function buscar(id: number): Pedido {
   return pedido;
 }
 
-// Añade al pedido su descuento y su total
+// Añade al pedido su descuento, su total y su beneficio
+// (beneficio = lo cobrado − el coste de las piezas − lo que pago por enviarlo)
 function conTotales(pedido: Pedido) {
-  const { subtotal_cent, descuento_tipo, descuento_valor, envio_cent } = pedido;
-  return { ...pedido, ...calcularTotales(subtotal_cent, descuento_tipo, descuento_valor, envio_cent) };
+  const { subtotal_cent, descuento_tipo, descuento_valor, envio_cent, coste_cent, envio_coste_cent } = pedido;
+  const totales = calcularTotales(subtotal_cent, descuento_tipo, descuento_valor, envio_cent);
+  return { ...pedido, ...totales, beneficio_cent: totales.total_cent - coste_cent - envio_coste_cent };
 }
 
 // Pedido completo: datos, totales y líneas
@@ -157,7 +167,8 @@ function detalle(id: number) {
   return { ...conTotales(buscar(id)), lineas: repo.lineas(id) };
 }
 
-// Comprueba los productos y materiales, y pone el precio calculado si no se indicó uno
+// Comprueba los productos y materiales, pone el precio calculado si no se indicó uno
+// y apunta el coste de hoy de cada pieza
 function prepararLineas(lineas: LineaNueva[]) {
   const ajustes = AjustesFacade.obtener();
   return lineas.map((linea) => {
@@ -165,9 +176,11 @@ function prepararLineas(lineas: LineaNueva[]) {
     const material = MaterialesFacade.obtenerPorId(linea.material_id);
     if (producto.activo === 0) throw new ErrorApi(400, `El producto "${producto.nombre}" no está activo`);
     if (material.activo === 0) throw new ErrorApi(400, `El material "${material.nombre}" no está activo`);
+    const desglose = calcularPrecio(producto, material, ajustes);
     return {
       ...linea,
-      precio_unidad_cent: linea.precio_unidad_cent ?? calcularPrecio(producto, material, ajustes).precio_unidad_cent,
+      precio_unidad_cent: linea.precio_unidad_cent ?? desglose.precio_unidad_cent,
+      coste_unidad_cent: desglose.coste_cent,
     };
   });
 }

@@ -25,7 +25,8 @@ export const esquemaPedido = z.strictObject({
   cliente_id: campo.entero(1),
   fecha: campo.fecha().optional(), // si no se indica, hoy
   fecha_entrega: campo.fecha().nullable().optional(),
-  envio_cent: campo.entero(0).optional(),
+  envio_cent: campo.entero(0).optional(), // lo que cobro al cliente
+  envio_coste_cent: campo.entero(0).optional(), // lo que me cuesta enviarlo; si no se indica, lo mismo que envio_cent
   descuento_tipo: z.enum(TIPOS_DESCUENTO, `debe ser uno de: ${TIPOS_DESCUENTO.join(", ")}`).optional(),
   descuento_valor: campo.entero(0).optional(), // % o céntimos, según el tipo
   notas: campo.texto().nullable().optional(),

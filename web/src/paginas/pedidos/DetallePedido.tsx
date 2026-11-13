@@ -75,6 +75,10 @@ export default function DetallePedido({ id, alCambiar, alCerrar }: Props) {
               {p.descuento_cent > 0 && (<><dt>{textoDescuento(p.descuento_tipo, p.descuento_valor)}</dt><dd>−{euros(p.descuento_cent)}</dd></>)}
               <dt>Envío</dt><dd>{euros(p.envio_cent)}</dd>
               <dt className={estilos.total}>Total</dt><dd className={estilos.total}>{euros(p.total_cent)}</dd>
+              {/* Lo que gano: se resta el coste de las piezas y lo que pago por enviarlo */}
+              <dt className={estilos.separado}>Coste de las piezas</dt><dd className={estilos.separado}>−{euros(p.coste_cent)}</dd>
+              <dt>Envío pagado</dt><dd>−{euros(p.envio_coste_cent)}</dd>
+              <dt className={estilos.total}>Beneficio</dt><dd className={estilos.total}>{euros(p.beneficio_cent)}</dd>
             </dl>
 
             <div className={estilos.estados}>

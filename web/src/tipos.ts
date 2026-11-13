@@ -53,13 +53,16 @@ export interface Pedido {
   fecha: string; // "2026-11-13"
   fecha_entrega: string | null;
   estado: Estado;
-  envio_cent: number;
+  envio_cent: number; // lo que cobro
+  envio_coste_cent: number; // lo que pago
   descuento_tipo: TipoDescuento;
   descuento_valor: number; // % o céntimos, según el tipo
   notas: string | null;
   subtotal_cent: number;
   descuento_cent: number;
   total_cent: number;
+  coste_cent: number; // de las piezas, el día que se guardaron
+  beneficio_cent: number; // total − coste de las piezas − envío pagado
 }
 
 export interface Linea {
@@ -79,11 +82,12 @@ export interface Resumen {
   mes: string;
   pedidos: number;
   ingresos_cent: number;
+  beneficio_cent: number;
   ticket_medio_cent: number;
   piezas: number;
   por_estado: Record<Estado, number>;
-  por_origen: { origen: Cliente["origen"]; pedidos: number; ingresos_cent: number }[];
-  productos: { producto_nombre: string; unidades: number; importe_cent: number }[];
+  por_origen: { origen: Cliente["origen"]; pedidos: number; ingresos_cent: number; beneficio_cent: number }[];
+  productos: { producto_nombre: string; unidades: number; importe_cent: number; coste_cent: number }[];
 }
 
 // Pedido completo (GET /pedidos/:id)

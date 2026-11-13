@@ -26,6 +26,7 @@ export default function Panel() {
           <>
             <div className={estilos.cifras}>
               <Cifra titulo="Ingresos" valor={euros(r.ingresos_cent)} />
+              <Cifra titulo="Beneficio" valor={euros(r.beneficio_cent)} />
               <Cifra titulo="Pedidos" valor={r.pedidos} />
               <Cifra titulo="Ticket medio" valor={euros(r.ticket_medio_cent)} />
               <Cifra titulo="Piezas vendidas" valor={r.piezas} />
@@ -54,6 +55,7 @@ export default function Panel() {
                       <th>Origen</th>
                       <th className="numero">Pedidos</th>
                       <th className="numero">Ingresos</th>
+                      <th className="numero">Beneficio</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -62,6 +64,7 @@ export default function Panel() {
                         <td>{TEXTO_ORIGEN[o.origen]}</td>
                         <td className="numero">{o.pedidos}</td>
                         <td className="numero">{euros(o.ingresos_cent)}</td>
+                        <td className="numero">{euros(o.beneficio_cent)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -78,7 +81,8 @@ export default function Panel() {
                   <tr>
                     <th>Producto</th>
                     <th className="numero">Unidades</th>
-                    <th className="numero">Importe (sin descuentos)</th>
+                    <th className="numero">Importe</th>
+                    <th className="numero">Beneficio</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -87,11 +91,13 @@ export default function Panel() {
                       <td>{p.producto_nombre}</td>
                       <td className="numero">{p.unidades}</td>
                       <td className="numero">{euros(p.importe_cent)}</td>
+                      <td className="numero">{euros(p.importe_cent - p.coste_cent)}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             )}
+            {r.productos.length > 0 && <p className="aviso">Por producto, sin contar descuentos ni envíos.</p>}
           </>
         )}
       </ConDatos>

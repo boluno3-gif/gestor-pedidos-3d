@@ -11,11 +11,13 @@ export interface Pedido {
   fecha: string;
   fecha_entrega: string | null;
   estado: Estado;
-  envio_cent: number;
+  envio_cent: number; // lo que cobro
+  envio_coste_cent: number; // lo que pago
   descuento_tipo: TipoDescuento;
   descuento_valor: number; // % o céntimos, según el tipo
   notas: string | null;
   subtotal_cent: number; // suma de cantidad × precio de sus líneas
+  coste_cent: number; // suma de cantidad × coste de sus líneas
 }
 
 export interface Linea {
@@ -34,19 +36,23 @@ export interface VentaProducto {
   producto_nombre: string;
   unidades: number;
   importe_cent: number; // antes de descuentos
+  coste_cent: number;
 }
 
 // Para crear, cambiar y borrar se reutiliza el repositorio genérico
 const pedidos = new Repositorio<{ id: number }>("pedidos");
 const lineas = new Repositorio("lineas_pedido");
 
-// Pedido con el nombre y origen del cliente, y el subtotal calculado a partir de sus líneas
+// Pedido con el nombre y origen del cliente, y el subtotal y el coste sumando sus líneas
 const SELECT_PEDIDOS = `
   SELECT p.*, c.nombre AS cliente_nombre, c.origen AS cliente_origen,
-    (SELECT COALESCE(SUM(l.cantidad * l.precio_unidad_cent), 0)
-       FROM lineas_pedido l WHERE l.pedido_id = p.id) AS subtotal_cent
+    COALESCE(l.subtotal_cent, 0) AS subtotal_cent, COALESCE(l.coste_cent, 0) AS coste_cent
   FROM pedidos p
-  JOIN clientes c ON c.id = p.cliente_id`;
+  JOIN clientes c ON c.id = p.cliente_id
+  LEFT JOIN (
+    SELECT pedido_id, SUM(cantidad * precio_unidad_cent) AS subtotal_cent, SUM(cantidad * coste_unidad_cent) AS coste_cent
+    FROM lineas_pedido GROUP BY pedido_id
+  ) l ON l.pedido_id = p.id`;
 
 export const PedidosRepo = {
   // Cada filtro solo se aplica si tiene valor ("x IS NULL OR ..." lo ignora si no)
@@ -80,7 +86,8 @@ export const PedidosRepo = {
   ventasPorProducto(mes: string): VentaProducto[] {
     const sql = `
       SELECT pr.nombre AS producto_nombre, SUM(l.cantidad) AS unidades,
-             SUM(l.cantidad * l.precio_unidad_cent) AS importe_cent
+             SUM(l.cantidad * l.precio_unidad_cent) AS importe_cent,
+             SUM(l.cantidad * l.coste_unidad_cent) AS coste_cent
       FROM lineas_pedido l
       JOIN pedidos p ON p.id = l.pedido_id
       JOIN productos pr ON pr.id = l.producto_id

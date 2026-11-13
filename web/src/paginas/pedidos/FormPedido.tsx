@@ -88,6 +88,8 @@ function Contenido({ pedido, clientes, recargarClientes, productos, materiales }
     fecha: pedido?.fecha ?? hoy(),
     fecha_entrega: pedido?.fecha_entrega ?? "",
     envio: pedido ? aEuros(pedido.envio_cent) : "0",
+    // Vacío = lo mismo que se cobra (así no hay que escribirlo casi nunca)
+    envio_coste: pedido && pedido.envio_coste_cent !== pedido.envio_cent ? aEuros(pedido.envio_coste_cent) : "",
     descuento_tipo: pedido?.descuento_tipo ?? "porcentaje",
     // Se escribe en % o en euros, según el tipo (en la API, los euros van en céntimos)
     descuento: !pedido ? "0" : pedido.descuento_tipo === "euros" ? aEuros(pedido.descuento_valor) : String(pedido.descuento_valor),
@@ -150,6 +152,7 @@ function Contenido({ pedido, clientes, recargarClientes, productos, materiales }
       fecha: valores.fecha,
       fecha_entrega: valores.fecha_entrega || null,
       envio_cent: envio,
+      envio_coste_cent: valores.envio_coste !== "" ? aCentimos(valores.envio_coste) : envio,
       descuento_tipo: valores.descuento_tipo,
       descuento_valor: descuentoValor,
       notas: valores.notas.trim() || null,
@@ -268,7 +271,10 @@ function Contenido({ pedido, clientes, recargarClientes, productos, materiales }
           <div className={estilos.rejilla}>
             <Campo etiqueta="Fecha del pedido"><input type="date" required {...campo("fecha")} /></Campo>
             <Campo etiqueta="Fecha de entrega (opcional)"><input type="date" min={valores.fecha} {...campo("fecha_entrega")} /></Campo>
-            <Campo etiqueta="Envío (€)"><input type="number" min="0" step="0.01" {...campo("envio")} /></Campo>
+            <Campo etiqueta="Envío que cobro (€)"><input type="number" min="0" step="0.01" {...campo("envio")} /></Campo>
+            <Campo etiqueta="Envío que pago (€)">
+              <input type="number" min="0" step="0.01" placeholder={valores.envio} {...campo("envio_coste")} />
+            </Campo>
             <Campo etiqueta="Descuento">
               <Fila>
                 <input type="number" min="0" {...(enEuros ? { step: "0.01" } : { max: "100" })} {...campo("descuento")} />
