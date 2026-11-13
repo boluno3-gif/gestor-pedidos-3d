@@ -135,7 +135,7 @@ export interface Movimiento {
 }
 
 // Categorías de gastos que se apuntan a mano
-export const CATEGORIAS = ["embalaje", "luz", "comisiones", "recambios", "otros", "inversion"] as const;
+export const CATEGORIAS = ["embalaje", "luz", "comisiones", "recambios", "software", "marketing", "otros", "inversion"] as const;
 // Texto de cada categoría (filamento y envíos no se apuntan: salen solos en la caja)
 export const TEXTO_CATEGORIA: Record<string, string> = {
   filamento: "Filamento (bobinas)",
@@ -144,6 +144,8 @@ export const TEXTO_CATEGORIA: Record<string, string> = {
   luz: "Luz",
   comisiones: "Comisiones",
   recambios: "Recambios y herramientas",
+  software: "Software y web",
+  marketing: "Marketing",
   otros: "Otros",
   inversion: "Inversión",
 };

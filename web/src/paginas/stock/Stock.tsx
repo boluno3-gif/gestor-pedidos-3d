@@ -76,8 +76,9 @@ export default function Stock() {
             )}
 
             <p className="aviso">
-              Lo gastado se calcula con los pedidos ya impresos (acabado, enviado o entregado) desde el{" "}
-              {fecha(s.stock_desde)}. Para fallos, pruebas o si al pesar una bobina no cuadra, apunta un ajuste.
+              El stock cuenta desde el {fecha(s.stock_desde)}: las bobinas y ajustes de esa fecha en adelante, menos
+              los pedidos ya impresos (acabado, enviado o entregado). Las compras de antes solo cuentan como gasto.
+              Para fallos, pruebas o si al pesar una bobina no cuadra, apunta un ajuste.
             </p>
           </>
         )}

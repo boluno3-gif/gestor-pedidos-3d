@@ -88,7 +88,22 @@ function Recuperacion({ inversion_cent, recuperado_cent }: Inversion) {
   if (inversion_cent === 0) {
     return <p className="aviso">Apunta la impresora y otras compras grandes con la categoría "Inversión" para ver cuánto llevas recuperado.</p>;
   }
-  const parte = Math.min(Math.max(recuperado_cent / inversion_cent, 0), 1); // entre 0 y 1
+  // Si la caja acumulada es negativa, aún no se ha recuperado nada: los gastos superan a los ingresos
+  if (recuperado_cent < 0) {
+    return (
+      <section className={estilos.recuperacion}>
+        <div className={estilos.textos}>
+          <span>Inversión recuperada</span>
+          <strong>0 € de {euros(inversion_cent)}</strong>
+        </div>
+        <div className={estilos.barra} />
+        <p className="aviso">
+          Aún no has empezado a recuperarla: los gastos superan a los ingresos en {euros(-recuperado_cent)} (sin contar la inversión).
+        </p>
+      </section>
+    );
+  }
+  const parte = Math.min(recuperado_cent / inversion_cent, 1); // entre 0 y 1
   return (
     <section className={estilos.recuperacion}>
       <div className={estilos.textos}>
@@ -100,7 +115,7 @@ function Recuperacion({ inversion_cent, recuperado_cent }: Inversion) {
       <div className={estilos.barra}>
         <div className={estilos.relleno} style={{ width: `${parte * 100}%` }} />
       </div>
-      {parte < 1 && <p className="aviso">Te faltan {euros(inversion_cent - Math.max(recuperado_cent, 0))}.</p>}
+      {parte < 1 && <p className="aviso">Te faltan {euros(inversion_cent - recuperado_cent)}.</p>}
     </section>
   );
 }

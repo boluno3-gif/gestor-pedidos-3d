@@ -35,6 +35,7 @@ export const StockRepo = {
       FROM (
         SELECT material_id, trim(color) AS color, trim(color) AS color_bobina, gramos AS entra, 0 AS gastado, 0 AS necesario
         FROM movimientos_filamento
+        WHERE fecha >= :desde -- las compras de antes son historia (cuentan en la caja, no en el stock)
         UNION ALL
         SELECT l.material_id, trim(l.color), NULL, 0,
                -- gastado: pedidos ya impresos desde la fecha de inicio del stock

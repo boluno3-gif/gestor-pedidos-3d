@@ -25,3 +25,6 @@ RESUMEN.txt
 
 # Archivos locales de Vite
 *.local
+
+# Archivos que crea Python al ejecutar los scripts
+__pycache__/
