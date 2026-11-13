@@ -5,6 +5,7 @@ import { campo, filtroActivo } from "../comun/validacion.js";
 export const ProductosFacade = new FachadaCrud({
   tabla: "productos",
   nombre: "producto",
+  usadoEn: "algún pedido o anuncio de Etsy",
   esquema: z.strictObject({
     nombre: campo.texto(),
     gramos: campo.entero(1),

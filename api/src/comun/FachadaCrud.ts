@@ -6,6 +6,7 @@ import { esquemaCambios, esquemaId, validar } from "./validacion.js";
 interface Configuracion<E extends z.ZodObject> {
   tabla: string;
   nombre: string; // en singular, para los mensajes: "material", "producto"...
+  usadoEn?: string; // dónde puede estar, para el error al borrar (por defecto "algún pedido")
   esquema: E; // campos que se pueden crear o cambiar
   esquemaFiltro: z.ZodType<object>; // filtros permitidos en GET /?...
   camposBusqueda?: string[]; // columnas donde busca ?buscar=texto
@@ -74,7 +75,8 @@ export class FachadaCrud<E extends z.ZodObject> {
       if (esErrorSqlite(error, SQLITE_FOREIGN_KEY)) {
         // Solo se sugiere desactivar si la tabla tiene la columna "activo"
         const consejo = "activo" in this.config.esquema.shape ? '. Desactívalo con "activo": 0' : "";
-        throw new ErrorApi(409, `No se puede borrar: el ${nombre} aparece en algún pedido o anuncio de Etsy${consejo}`);
+        const usadoEn = this.config.usadoEn ?? "algún pedido";
+        throw new ErrorApi(409, `No se puede borrar: el ${nombre} aparece en ${usadoEn}${consejo}`);
       }
       throw error;
     }
