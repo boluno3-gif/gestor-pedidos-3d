@@ -7,6 +7,7 @@ import type { Ajustes as TipoAjustes, Simulacion } from "../../tipos";
 import { useCampos } from "../../useCampos";
 import { useDatos } from "../../useDatos";
 import estilos from "./Ajustes.module.css";
+import ConexionEtsy from "./ConexionEtsy";
 
 // Los ajustes tal como se escriben en el formulario (euros en vez de céntimos)
 const comoTexto = (a: TipoAjustes) => ({
@@ -39,6 +40,7 @@ export default function Ajustes() {
       <h1>Ajustes</h1>
       {/* El formulario va aparte para que empiece ya con los ajustes cargados */}
       <ConDatos estado={ajustes}>{(a) => <Contenido guardados={a} alGuardar={ajustes.recargar} />}</ConDatos>
+      <ConexionEtsy />
     </>
   );
 }

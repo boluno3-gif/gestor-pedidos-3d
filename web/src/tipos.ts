@@ -199,6 +199,13 @@ export interface Simulacion {
   }[];
 }
 
+// Conexión con Etsy (GET /etsy)
+export interface EstadoEtsy {
+  configurada: boolean; // están las claves en api/.env
+  conectada: boolean; // se ha dado permiso
+  tienda: string | null;
+}
+
 // Pedido completo (GET /pedidos/:id)
 export interface PedidoDetalle extends Pedido {
   lineas: Linea[];

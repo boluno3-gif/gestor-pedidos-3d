@@ -27,3 +27,24 @@
 .desplazable {
   overflow-x: auto;
 }
+
+/* Conexión con Etsy */
+.etsy {
+  margin-top: 2rem;
+}
+
+.botones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.pasos li {
+  margin-bottom: 0.75rem;
+}
+
+.direccion {
+  flex: 1;
+  min-width: 16rem;
+}
